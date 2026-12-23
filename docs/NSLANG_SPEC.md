@@ -61,9 +61,11 @@ Names (added 2026-12-18): a `param` or `define` NAME may not equal a density nam
 function, a sympy constant (`E`, `I`, `oo`, `zoo`, `nan`) or a Python keyword, and no name may be declared twice.
 Shadowing and redeclaration are refused, not resolved.
 
-Lexical safety: every identifier token in an EXPR must be a declared name or one of the listed functions, checked
-before sympy parses the text (the exponent letter of a literal such as `1e-3` is not an identifier). This blocks attribute access and imports through `sympify`, but model files are still
-code-like input: compile only files you would run.
+Lexical safety (rewritten 2026-12-23): before sympy sees an EXPR, its Python syntax tree is checked against a short
+list: finite real numbers, declared names, `+ - * / **`, and calls to the listed functions with positional arguments.
+Everything else (attributes, indexing, strings, comparisons, lambdas, keywords) is refused. A purely numerical
+exponent must not exceed 100 in magnitude, and an EXPR may have at most 10,000 characters. The earlier check looked at
+identifier tokens only and could be bypassed to run code. The new check is not a limit on computing time.
 
 ## 3. Typing judgments
 

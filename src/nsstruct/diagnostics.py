@@ -17,6 +17,9 @@ class DiagnosticEOS:
             raise ValueError("diagnostic reason must be nonempty")
 
     def __getattr__(self, name):
+        # copy and pickle look up special methods before ``eos`` is set; delegating those would recurse forever.
+        if name == "eos" or (name.startswith("__") and name.endswith("__")):
+            raise AttributeError(name)
         return getattr(self.eos, name)
 
 

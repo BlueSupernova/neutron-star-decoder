@@ -126,7 +126,7 @@ class Network:
 
 
 def load(path: Path = HERE / "reactions.yaml") -> tuple[dict[str, Network], dict]:
-    doc = yaml.safe_load(path.read_text())
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
     species = doc["species"]
     nets: dict[str, Network] = {}
     for name, spec in doc["networks"].items():

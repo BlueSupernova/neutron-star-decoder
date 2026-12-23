@@ -353,6 +353,8 @@ def scan(eos, pc_min: float = 1.0, pc_max: float | None = None, n: int = 96, *, 
     (first attempt with 1e-6 found spurious micro-branches near the SLy4 maximum: noise there is ~1.6e-6 Msun at
     rtol=1e-7, 1.6e-7 at 1e-9 from table interpolation; kept in the post-audit record)."""
     from .diagnostics import diagnostic_reason
+    if not (np.isfinite(pc_min) and pc_min > 0 and (pc_max is None or np.isfinite(pc_max))):
+        raise ValueError(f"central pressures must be finite and positive in MeV fm^-3, got {pc_min} and {pc_max}")
     reasons: list[str] = []
     limited_by = None
     p_hi = min(eos.p_max, 4000.0)
@@ -365,6 +367,9 @@ def scan(eos, pc_min: float = 1.0, pc_max: float | None = None, n: int = 96, *, 
             note = f"pc_max {pc_max:.4g} clipped to {p_hi:.4g} ({limited_by or 'table end'})"
         else:
             p_hi, limited_by = pc_max, "pc_max"
+    if not pc_min < p_hi:
+        raise ValueError(f"pc_min = {pc_min:.4g} is not below the highest usable central pressure {p_hi:.4g} MeV fm^-3 "
+                         f"({limited_by or 'table end'})")
     lo, hi = float(np.log(pc_min)), float(np.log(p_hi))
     sampler = _Sampler(eos, rtol)
     lps = np.unique(np.r_[np.linspace(lo, hi, n), _transition_seeds(eos, lo, hi)])

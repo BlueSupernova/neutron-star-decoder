@@ -897,6 +897,30 @@ Verification: Bounded numerical checks; experimental radial near-critical limita
 {}
 ```
 
+## `nseos.MissingCrustWarning` (provisional)
+
+class
+
+A table starts above crust densities, so its outer layers come from a generic extension, not from the table.
+
+Stability: PROVISIONAL. Module: nseos.
+
+Units: README.md (module contract nseos).
+
+Dependencies: numpy, scipy, sympy, mpmath, PyYAML.
+
+Assumptions: Cold barotropic EOS; spherical TOV background; slow rotation for I. Diagnostics never establish physical validation.
+
+Domain: README.md: Domains and errors; model-supported finite pressure/enthalpy interval; class/method documentation below.
+
+Failure behavior: ValueError/AcausalEOSError for invalid stellar input; RuntimeError on integration/census failure; I/O errors for files; unavailable composition raises explicitly. See class methods.
+
+Verification: Bounded numerical checks; experimental radial near-critical limitation; no physical calibration or inference acceptance.
+
+```json
+{}
+```
+
 ## `nseos.EOS` (provisional)
 
 class
@@ -998,7 +1022,8 @@ class
 
 Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates
 dP/dh = eps + P at the 0.3% level — a documented failure). Below the first row a Gamma = 4/3 extension
-matched in P and eps continues to P = 0.
+matched in P and eps continues to P = 0. If the first row is above ``CRUST_ROW_FM3`` that extension replaces the
+whole crust and can add kilometers to the radius, so a MissingCrustWarning is issued.
 
 Stability: PROVISIONAL. Module: nseos.
 
@@ -1427,6 +1452,8 @@ Minimal CompOSE reader for a cold, beta-equilibrated (one T, one Y_q) table.
 eos.nb: line 1 = first and last index, then one n_B per line [fm^-3].
 eos.thermo: line 1 = m_n m_p [MeV] lepton-flag; rows = i_T i_nb i_Yq p/n_B s/n_B mu_b/m_n-1 mu_q/m_n mu_l/m_n
 f/(n_B m_n)-1 e/(n_B m_n)-1 [N_add ...]. Returns (n [fm^-3], P [MeV fm^-3], eps [MeV fm^-3]).
+A table with several temperatures or charge fractions, repeated densities or an index outside eos.nb is refused:
+select one cold slice first.
 
 Stability: PROVISIONAL. Module: nseos.
 
@@ -1621,7 +1648,8 @@ class
 
 Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates
 dP/dh = eps + P at the 0.3% level — a documented failure). Below the first row a Gamma = 4/3 extension
-matched in P and eps continues to P = 0.
+matched in P and eps continues to P = 0. If the first row is above ``CRUST_ROW_FM3`` that extension replaces the
+whole crust and can add kilometers to the radius, so a MissingCrustWarning is issued.
 
 Stability: PROVISIONAL. Module: nseos.models.
 
@@ -1824,7 +1852,8 @@ class
 
 Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates
 dP/dh = eps + P at the 0.3% level — a documented failure). Below the first row a Gamma = 4/3 extension
-matched in P and eps continues to P = 0.
+matched in P and eps continues to P = 0. If the first row is above ``CRUST_ROW_FM3`` that extension replaces the
+whole crust and can add kilometers to the radius, so a MissingCrustWarning is issued.
 
 Stability: PROVISIONAL. Module: nseos.interpolation.
 
@@ -1926,6 +1955,8 @@ Minimal CompOSE reader for a cold, beta-equilibrated (one T, one Y_q) table.
 eos.nb: line 1 = first and last index, then one n_B per line [fm^-3].
 eos.thermo: line 1 = m_n m_p [MeV] lepton-flag; rows = i_T i_nb i_Yq p/n_B s/n_B mu_b/m_n-1 mu_q/m_n mu_l/m_n
 f/(n_B m_n)-1 e/(n_B m_n)-1 [N_add ...]. Returns (n [fm^-3], P [MeV fm^-3], eps [MeV fm^-3]).
+A table with several temperatures or charge fractions, repeated densities or an index outside eos.nb is refused:
+select one cold slice first.
 
 Stability: PROVISIONAL. Module: nseos.interpolation.
 
@@ -2270,13 +2301,46 @@ Failure behavior: ValueError/AcausalEOSError for invalid stellar input; RuntimeE
 
 Verification: Bounded numerical checks; experimental radial near-critical limitation; no physical calibration or inference acceptance.
 
+## `nsstruct.StarSequence` (provisional)
+
+class
+
+Solved stars in the order requested, plus ``failures``: (central pressure, reason) for each star that did not
+solve. Slicing or copying to a plain list drops ``failures``.
+
+Stability: PROVISIONAL. Module: nsstruct.
+
+Units: README.md (module contract nsstruct).
+
+Dependencies: numpy, scipy, sympy, mpmath, PyYAML.
+
+Assumptions: Cold barotropic EOS; spherical TOV background; slow rotation for I. Diagnostics never establish physical validation.
+
+Domain: README.md: Domains and errors; model-supported finite pressure/enthalpy interval; class/method documentation below.
+
+Failure behavior: ValueError/AcausalEOSError for invalid stellar input; RuntimeError on integration/census failure; I/O errors for files; unavailable composition raises explicitly. See class methods.
+
+Verification: Bounded numerical checks; experimental radial near-critical limitation; no physical calibration or inference acceptance.
+
+```json
+{
+  "__init__": {
+    "kind": "function",
+    "documentation": "See package unit/domain contract in README.md.",
+    "inputs": "self, stars=(), failures=()",
+    "output": "unannotated; see documentation and unit contract"
+  }
+}
+```
+
 ## `nsstruct.sequence` (provisional)
 
 ```python
 nsstruct.sequence(eos, pcs: Sequence[float], **kw)
 ```
 
-See package unit/domain contract in README.md.
+Solve one star per central pressure. Failed stars are left out, listed in ``.failures`` and announced with a
+RuntimeWarning. For a branch search with refinement and a completeness status, use ``nsstruct.branches.scan``.
 
 Stability: PROVISIONAL. Module: nsstruct.
 
@@ -2299,6 +2363,9 @@ nsstruct.stable_branches(stars: list[Star])
 ```
 
 Segments with dM/dPc > 0 (static stability criterion for barotropic, rapid conversion).
+
+Stars must be in order of increasing central pressure. A branch is never continued across a central pressure listed
+in ``stars.failures``. A plain list has no failure record, so gaps in it cannot be detected.
 
 Stability: PROVISIONAL. Module: nsstruct.
 
@@ -2672,7 +2739,8 @@ Verification: Bounded numerical checks; experimental radial near-critical limita
 nsstruct.tov.sequence(eos, pcs: Sequence[float], **kw)
 ```
 
-See package unit/domain contract in README.md.
+Solve one star per central pressure. Failed stars are left out, listed in ``.failures`` and announced with a
+RuntimeWarning. For a branch search with refinement and a completeness status, use ``nsstruct.branches.scan``.
 
 Stability: PROVISIONAL. Module: nsstruct.tov.
 
@@ -3342,11 +3410,18 @@ Verification: Bounded numerical checks; experimental radial near-critical limita
 ## `nsstruct.radial.fundamental_mode` (experimental)
 
 ```python
-nsstruct.radial.fundamental_mode(eos, pc: float, conversion: str='rapid', s_lo: float=-0.004, s_hi: float=0.04, n_grid: int=200, n_steps: int=3000, h_surf_frac: float=1e-08)
+nsstruct.radial.fundamental_mode(eos, pc: float, conversion: str='rapid', s_lo: float | None=None, s_hi: float=0.04, n_grid: int=200, n_steps: int=3000, h_surf_frac: float=1e-08)
 ```
 
-Lowest radial mode: first sign change of the surface Delta P in s = omega^2/(1 - 2M/R) [km^-2] on
-[s_lo, s_hi], refined by repeated vectorized subdivision to ~1e-12 of the bracket.
+Lowest radial mode: first sign change of the surface Delta P in s = omega^2/(1 - 2M/R) [km^-2], refined by
+repeated vectorized subdivision to ~1e-12 of the bracket.
+
+By default the search starts at ``lowest_mode_bound``, below which no mode exists. A caller's ``s_lo`` is used as
+given. Either way the result is checked to be the lowest mode; if a lower one was skipped, an explicit ``s_lo``
+raises ValueError and the default search raises RuntimeError. omega^2 < 0 means the star is unstable.
+
+Until 2026-12-23 the default was s_lo = -4e-3, widened only when *no* root was found. Strongly unstable stars have
+their fundamental mode below that, so the first overtone was returned as if the star were stable.
 
 Stability: EXPERIMENTAL. Module: nsstruct.radial.
 
@@ -3368,7 +3443,7 @@ Verification: Bounded numerical checks; experimental radial near-critical limita
 nsframework.resources.tables()
 ```
 
-Use NS_TOOLKIT_DATA, or the original checkout; wheels ship no tables.
+Require NS_TOOLKIT_DATA; no search of a private or installed checkout.
 
 Stability: PROVISIONAL. Module: nsframework.resources.
 
@@ -3824,7 +3899,7 @@ Verification: Synthetic and fail-closed regressions only; no new physical or obs
   },
   "log_density_envelope": {
     "kind": "function",
-    "documentation": "Upper bound on the true log density at points with few or no nearby samples (v0.3, assumption A-ENV).\n\nAround each point take the whitened disk of radius rho = max(h, distance to the nearest sample). Its\nposterior mass is below the Poisson upper limit (at confidence ``cl``) of the effective sample count inside,\ndivided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,\nlog-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).\nReturned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,\nchecked on synthetic shapes in nslike/validation/depth_calibration.py, not a theorem for real posteriors.",
+    "documentation": "Upper bound on the true log density at points with few or no nearby samples (v0.3, assumption A-ENV).\n\nAround each point take the whitened disk of radius rho = max(h, distance to the nearest sample). Its\nposterior mass is below the Poisson upper limit (at confidence ``cl``) of the effective sample count inside,\ndivided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,\nlog-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).\nReturned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,\nchecked on synthetic shapes (2026-11-01; that script is not in this package), not a theorem for real posteriors.",
     "inputs": "self, pts: np.ndarray, cl: float=0.999",
     "output": "np.ndarray"
   },
@@ -4356,7 +4431,7 @@ Verification: Synthetic and fail-closed regressions only; no new physical or obs
 
 class
 
-Asymmetric pointwise log-density error by depth bin, from ``nslike/data/depth_error_model.json``.
+Asymmetric pointwise log-density error by depth bin, from ``nsframework/assets/depth_error_model.json``.
 
 ``for_estimator(n_eff, bw_scale)`` picks the calibration at the largest calibrated n <= n_eff (errors shrink with
 n, so this is conservative) and the exact bandwidth scale; anything else raises UncalibratedEstimatorError.
@@ -4628,7 +4703,7 @@ Verification: Synthetic and fail-closed regressions only; no new physical or obs
   },
   "log_density_envelope": {
     "kind": "function",
-    "documentation": "Upper bound on the true log density at points with few or no nearby samples (v0.3, assumption A-ENV).\n\nAround each point take the whitened disk of radius rho = max(h, distance to the nearest sample). Its\nposterior mass is below the Poisson upper limit (at confidence ``cl``) of the effective sample count inside,\ndivided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,\nlog-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).\nReturned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,\nchecked on synthetic shapes in nslike/validation/depth_calibration.py, not a theorem for real posteriors.",
+    "documentation": "Upper bound on the true log density at points with few or no nearby samples (v0.3, assumption A-ENV).\n\nAround each point take the whitened disk of radius rho = max(h, distance to the nearest sample). Its\nposterior mass is below the Poisson upper limit (at confidence ``cl``) of the effective sample count inside,\ndivided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,\nlog-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).\nReturned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,\nchecked on synthetic shapes (2026-11-01; that script is not in this package), not a theorem for real posteriors.",
     "inputs": "self, pts: np.ndarray, cl: float=0.999",
     "output": "np.ndarray"
   },
@@ -5743,7 +5818,7 @@ Verification: Synthetic and fail-closed regressions only; no new physical or obs
 nsinfer.kish_ess(weights: np.ndarray)
 ```
 
-See package unit/domain contract in README.md.
+Kish effective sample size (sum w)^2 / sum w^2 of non-negative weights (not log weights).
 
 Stability: EXPERIMENTAL. Module: nsinfer.
 

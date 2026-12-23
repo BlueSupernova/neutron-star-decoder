@@ -13,7 +13,7 @@ node and bounds the *integrated* contribution of each class:
   at the posterior peak, which is common to every curve of one likelihood and cancels in ratios);
 * ``unsupported`` nodes (deeper than calibrated, or outside the released analysis-prior support): no estimate is
   trusted. The lower bound uses 0; the upper bound uses the envelope density peak * exp(envelope_depth)
-  (assumption A-ENV, see ``depth_calibration.py``). With ``support_assumption='none'`` the upper bound is +inf;
+  (assumption A-ENV). With ``support_assumption='none'`` the upper bound is +inf;
 * ``zero`` nodes: exact zeros of the model (a mass not realized by the EOS, an excluded parameter region).
 
 Per evaluation the result carries ``log_l`` (the KDE estimate, unchanged from v0.2), ``log_l_lower``/``log_l_upper``,
@@ -121,12 +121,12 @@ class LikelihoodEval:
 
 @lru_cache(maxsize=1)
 def _model_table() -> dict:
-    return json.loads(MODEL_FILE.read_text())
+    return json.loads(MODEL_FILE.read_text(encoding="utf-8"))
 
 
 @dataclass(frozen=True)
 class DepthErrorModel:
-    """Asymmetric pointwise log-density error by depth bin, from ``nslike/data/depth_error_model.json``.
+    """Asymmetric pointwise log-density error by depth bin, from ``nsframework/assets/depth_error_model.json``.
 
     ``for_estimator(n_eff, bw_scale)`` picks the calibration at the largest calibrated n <= n_eff (errors shrink with
     n, so this is conservative) and the exact bandwidth scale; anything else raises UncalibratedEstimatorError.
@@ -149,7 +149,7 @@ class DepthErrorModel:
             raise UncalibratedEstimatorError(
                 f"no depth calibration for n_eff={n_eff:.0f}, bw_scale={bw_scale} (calibrated n_eff >= "
                 f"{min(t['n_eff'] for t in tab.values())}, bw_scale in "
-                f"{sorted({t['bw_scale'] for t in tab.values()})}); run nslike/validation/depth_calibration.py")
+                f"{sorted({t['bw_scale'] for t in tab.values()})}); the calibration script is not in this package")
         t = max(cands, key=lambda t: t["n_eff"])
         return cls(tuple(tuple(b) for b in t["bins"]), tuple(t["err_pos"]), tuple(t["err_neg"]),
                    t["depth_supported"], t["envelope_depth"], t["peak_offset_max_abs"], t["n_eff"], t["bw_scale"],

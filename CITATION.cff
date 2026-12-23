@@ -7,4 +7,5 @@ authors:
     given-names: Eric
 version: 0.1.0a0
 license: BSD-3-Clause
+repository-code: "https://github.com/BlueSupernova/neutron-star-decoder"
 abstract: "Cold EOS and neutron-star structure tools with explicitly experimental likelihood, inference and laboratory utilities. Developed substantially using AI-assisted and AI-generated code."

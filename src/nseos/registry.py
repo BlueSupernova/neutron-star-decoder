@@ -32,7 +32,7 @@ class RegistryError(ValueError):
 @lru_cache(maxsize=1)
 def load() -> dict:
     import yaml
-    reg = yaml.safe_load(REGISTRY_FILE.read_text())
+    reg = yaml.safe_load(REGISTRY_FILE.read_text(encoding="utf-8"))
     validate_registry(reg)
     return reg
 

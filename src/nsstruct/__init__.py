@@ -11,6 +11,7 @@ Units: km and MeV fm^-3 (converted to km^-2). Masses returned in Msun, I in Msun
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from typing import Sequence
 
@@ -224,21 +225,42 @@ def solve_star(eos, pc: float, layers: dict[str, tuple] | None = None, rtol: flo
     return Star(pc, m / GM_SUN_KM, r, float(2 * k2 / (3 * c**5)), float(k2), float(inertia * to_gcm2), layer, diagnostic_reason=diagnostic_reason(eos))
 
 
-def sequence(eos, pcs: Sequence[float], **kw) -> list[Star]:
-    out = []
+class StarSequence(list):
+    """Solved stars in the order requested, plus ``failures``: (central pressure, reason) for each star that did not
+    solve. Slicing or copying to a plain list drops ``failures``."""
+
+    def __init__(self, stars=(), failures=()):
+        super().__init__(stars)
+        self.failures = list(failures)
+
+
+def sequence(eos, pcs: Sequence[float], **kw) -> StarSequence:
+    """Solve one star per central pressure. Failed stars are left out, listed in ``.failures`` and announced with a
+    RuntimeWarning. For a branch search with refinement and a completeness status, use ``nsstruct.branches.scan``."""
+    out = StarSequence()
     for pc in pcs:
         try:
             out.append(solve_star(eos, pc, **kw))
-        except (RuntimeError, ValueError, FloatingPointError):
-            continue
+        except (RuntimeError, ValueError, FloatingPointError) as exc:
+            out.failures.append((float(pc), f"{type(exc).__name__}: {exc}"))
+    if out.failures:
+        warnings.warn(f"{len(out.failures)} of {len(out) + len(out.failures)} stars failed (first at P_c = "
+                      f"{out.failures[0][0]:.4g} MeV fm^-3: {out.failures[0][1]}); see .failures", RuntimeWarning,
+                      stacklevel=2)
     return out
 
 
 def stable_branches(stars: list[Star]) -> list[list[Star]]:
-    """Segments with dM/dPc > 0 (static stability criterion for barotropic, rapid conversion)."""
+    """Segments with dM/dPc > 0 (static stability criterion for barotropic, rapid conversion).
+
+    Stars must be in order of increasing central pressure. A branch is never continued across a central pressure listed
+    in ``stars.failures``. A plain list has no failure record, so gaps in it cannot be detected."""
+    if any(not b.pc > a.pc for a, b in zip(stars[:-1], stars[1:])):
+        raise ValueError("stars must be in order of strictly increasing central pressure")
+    failed = [pc for pc, _ in getattr(stars, "failures", [])]
     out, cur = [], []
     for a, b in zip(stars[:-1], stars[1:]):
-        if b.mass > a.mass:
+        if b.mass > a.mass and not any(a.pc < pc < b.pc for pc in failed):
             cur.append(a)
         elif cur:
             cur.append(a)
@@ -335,5 +357,5 @@ def profile(eos, pc: float, n_points: int = 600, rtol: float = 1e-9) -> Profile:
     return Profile(r, m, hs, vals[:, 0], vals[:, 1], n, exp_phi, dvdr, big_m / GM_SUN_KM, big_r, diagnostic_reason(eos))
 
 # Curated distribution API; generated without modifying kernels.
-__all__ = ['Star', 'solve_star', 'sequence', 'stable_branches', 'max_mass', 'star_of_mass', 'love_k2', 'i_love_fit', 'Profile', 'profile', 'DiagnosticEOS']
-__api_stability__ = {'Star': 'provisional', 'solve_star': 'provisional', 'sequence': 'provisional', 'stable_branches': 'provisional', 'max_mass': 'provisional', 'star_of_mass': 'provisional', 'love_k2': 'provisional', 'i_love_fit': 'provisional', 'Profile': 'provisional', 'profile': 'provisional', 'DiagnosticEOS': 'experimental'}
+__all__ = ['Star', 'solve_star', 'StarSequence', 'sequence', 'stable_branches', 'max_mass', 'star_of_mass', 'love_k2', 'i_love_fit', 'Profile', 'profile', 'DiagnosticEOS']
+__api_stability__ = {'Star': 'provisional', 'solve_star': 'provisional', 'StarSequence': 'provisional', 'sequence': 'provisional', 'stable_branches': 'provisional', 'max_mass': 'provisional', 'star_of_mass': 'provisional', 'love_k2': 'provisional', 'i_love_fit': 'provisional', 'Profile': 'provisional', 'profile': 'provisional', 'DiagnosticEOS': 'experimental'}

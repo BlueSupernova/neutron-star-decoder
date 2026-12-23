@@ -16,6 +16,13 @@ The equations were written from memory of these sources and are *validated by th
 conversion the same holds; (iii) with slow conversion omega_0^2 > 0 just past the maximum (Pereira et al. 2018).
 Numerics: background (r, m) from one DOP853 solve per phase on a fixed enthalpy grid; perturbations by vectorized
 RK4 on that grid for many trial s = omega^2 / (1 - 2M/R) at once (e^{-nu} = e^{2h} / (1 - 2M/R)).
+
+Lowest-mode guarantee. Write the system as xi' = -a xi + b eta, eta' = -A(s) xi + c eta with eta = -Delta P and b > 0.
+The coefficient A(s) increases with s. If A(s) <= 0 at every radius, xi and eta both start positive and neither can
+reach zero, so Delta P cannot vanish at the surface and no mode lies at or below s; ``lowest_mode_bound`` returns the
+largest such s. (The rapid-conversion jump xi -> xi + k eta has k >= 0 for Delta eps >= 0, so it keeps both signs.)
+For larger s, xi only ever crosses zero in one direction, so a trial s with no zero of xi and Delta P < 0 at the surface
+has no mode below it. ``fundamental_mode`` checks that condition just below the root it returns.
 """
 from __future__ import annotations
 
@@ -103,8 +110,14 @@ def background(eos, pc: float, n_steps: int = 3000, h_surf_frac: float = 1e-8):
     return dict(diagnostic_reason=diagnostic_reason(eos), physical_validated=False, segs=segs, n_jumps=len(jumps), r=state[0], m=state[1], dp0=-3 * (ecg + pcg) / dedp0)
 
 
+def lowest_mode_bound(bg: dict) -> float:
+    """A value of s [km^-2] at or below which no radial mode exists (proof in the module docstring)."""
+    return min(float(np.min(-g.apx0 / g.apxs)) for g in bg["segs"])
+
+
 def shoot(bg: dict, s: np.ndarray, conversion: str = "rapid"):
-    """Vectorized RK4; returns (Delta P_surface / |Delta P_center|, xi_surface, nodes)."""
+    """Vectorized RK4; returns (Delta P_surface / |Delta P_center|, xi_surface, nodes). Nodes are zeros of xi,
+    including a sign change across a rapid-conversion interface."""
     s = np.atleast_1d(np.asarray(s, float))
     xi, dp = np.ones_like(s), np.full_like(s, bg["dp0"])
     nodes = np.zeros(s.shape, int)
@@ -126,44 +139,76 @@ def shoot(bg: dict, s: np.ndarray, conversion: str = "rapid"):
             xi = xn
         if k < bg["n_jumps"] and conversion == "rapid":
             r, pp_in, pp_out = g.r_end, g.pp_end, segs[k + 1].pp_start
-            xi = xi - dp / (r * pp_in) + dp / (r * pp_out)
+            xn = xi - dp / (r * pp_in) + dp / (r * pp_out)
+            nodes += np.sign(xn) != np.sign(xi)
+            xi = xn
     return dp / abs(bg["dp0"]), xi, nodes
 
 
-def fundamental_mode(eos, pc: float, conversion: str = "rapid", s_lo: float = -4e-3, s_hi: float = 4e-2,
+def fundamental_mode(eos, pc: float, conversion: str = "rapid", s_lo: float | None = None, s_hi: float = 4e-2,
                      n_grid: int = 200, n_steps: int = 3000, h_surf_frac: float = 1e-8) -> RadialResult:
-    """Lowest radial mode: first sign change of the surface Delta P in s = omega^2/(1 - 2M/R) [km^-2] on
-    [s_lo, s_hi], refined by repeated vectorized subdivision to ~1e-12 of the bracket."""
+    """Lowest radial mode: first sign change of the surface Delta P in s = omega^2/(1 - 2M/R) [km^-2], refined by
+    repeated vectorized subdivision to ~1e-12 of the bracket.
+
+    By default the search starts at ``lowest_mode_bound``, below which no mode exists. A caller's ``s_lo`` is used as
+    given. Either way the result is checked to be the lowest mode; if a lower one was skipped, an explicit ``s_lo``
+    raises ValueError and the default search raises RuntimeError. omega^2 < 0 means the star is unstable.
+
+    Until 2026-12-23 the default was s_lo = -4e-3, widened only when *no* root was found. Strongly unstable stars have
+    their fundamental mode below that, so the first overtone was returned as if the star were stable."""
     if conversion not in ("rapid", "slow"):
         raise ValueError(conversion)
     bg = background(eos, pc, n_steps, h_surf_frac)
-    # v0.3 (post-audit census, 2026-11-01): the default bracket s <= 4e-2 km^-2 was too narrow for compact hybrid
-    # stars (slow conversion, n_t 0.3, j 1.2, cs2 1: s = 0.0424); the bracket is now widened geometrically (up to
-    # 2^6 on each side) before giving up, so a missing root is a solver failure, never a silently narrow search.
-    for _ in range(7):
-        g0 = np.linspace(s_lo, s_hi, n_grid)
-        v0 = shoot(bg, g0, conversion)[0]
-        if np.any(np.sign(v0[:-1]) != np.sign(v0[1:])):
+    lo = lowest_mode_bound(bg) if s_lo is None else float(s_lo)
+    hi = float(s_hi)
+    if not (np.isfinite([lo, hi]).all() and lo < hi):
+        raise ValueError(f"need finite s_lo < s_hi, got [{lo:.3g}, {hi:.3g}]")
+    # Compact hybrid stars can have the fundamental above the default s_hi (v0.3 census), so the upper end is doubled
+    # until a root is bracketed. If the lowest-mode check fails, two roots shared a grid cell: refine and repeat.
+    for attempt in range(3):
+        found = _first_root(bg, lo, hi, n_grid * 8**attempt, conversion)
+        if found is None:
+            raise ValueError(f"no fundamental-mode root bracketed above s = {lo:.3g} km^-2 after widening")
+        s0, below = found
+        v, _, nodes = shoot(bg, np.array([below]), conversion)
+        if v[0] < 0 and nodes[0] == 0:
             break
-        s_lo, s_hi = 2 * s_lo, 2 * s_hi
-    a, b = s_lo, s_hi
-    first = True
-    for _ in range(8):
-        grid = np.linspace(a, b, n_grid if first else 33)
-        v = shoot(bg, grid, conversion)[0]
-        idx = np.nonzero(np.sign(v[:-1]) != np.sign(v[1:]))[0]
-        if not len(idx):
-            if first:
-                raise ValueError(f"no fundamental-mode root bracketed in [{s_lo:.3g}, {s_hi:.3g}] after widening")
-            break
-        a, b, first = grid[idx[0]], grid[idx[0] + 1], False
-        if b - a < 1e-13 * (s_hi - s_lo):
-            break
-    s0 = 0.5 * (a + b)
-    _, xi_s, nodes = shoot(bg, np.array([s0]), conversion)
+        if s_lo is not None:
+            raise ValueError(f"s_lo = {s_lo:.3g} km^-2 lies above a lower mode; omit it to search from the proven bound")
+    else:
+        raise RuntimeError("could not isolate the lowest radial mode; increase n_grid or n_steps")
+    xi_s = shoot(bg, np.array([s0]), conversion)[1]
     om2 = s0 * (1 - 2 * bg["m"] / bg["r"])
     f = np.sqrt(om2) / (2 * np.pi) / KM_TO_S if om2 > 0 else float("nan")
     return RadialResult(float(om2), float(f), float(xi_s[0]), int(nodes[0]), bg["diagnostic_reason"])
+
+
+def _first_root(bg: dict, lo: float, hi: float, n_grid: int, conversion: str) -> tuple[float, float] | None:
+    """(root, a point just below it) for the first sign change above ``lo``, or None. The second value stays about
+    1e-6 of the bracket away from the root, where counting zeros of xi is not limited by rounding at the surface."""
+    for _ in range(7):
+        grid = np.linspace(lo, hi, n_grid)
+        v = shoot(bg, grid, conversion)[0]
+        idx = np.nonzero(np.sign(v[:-1]) != np.sign(v[1:]))[0]
+        if len(idx):
+            break
+        hi = 2 * hi if hi > 0 else 4e-2
+    else:
+        return None
+    span, below = hi - lo, None
+    a, b = grid[idx[0]], grid[idx[0] + 1]
+    for _ in range(8):
+        if below is None or b - a > 1e-6 * span:
+            below = a
+        if b - a < 1e-13 * span:
+            break
+        grid = np.linspace(a, b, 33)
+        v = shoot(bg, grid, conversion)[0]
+        idx = np.nonzero(np.sign(v[:-1]) != np.sign(v[1:]))[0]
+        if not len(idx):
+            break
+        a, b = grid[idx[0]], grid[idx[0] + 1]
+    return float(0.5 * (a + b)), float(below)
 
 # Curated distribution API; generated without modifying kernels.
 __all__ = ['RadialResult', 'fundamental_mode']

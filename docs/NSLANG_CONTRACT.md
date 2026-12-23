@@ -47,6 +47,8 @@ against the primary text*. They are lists of allowed processes, not rate claims.
   densities, built-ins, sympy constants or keywords, or be redeclared. 22 regression cases added (44 in total): 21
   must be refused and all 21 passed through the pre-fix compiler; one checks that honest cancellations (mN/mN)
   still compile.
+- Parser, 2026-12-23: expressions are arithmetic only (SPEC.md §2). Attribute access, indexing,
+  strings, huge numerical powers and other Python constructs are refused; 34 cases are tested.
 
 ## Known limitations and out of scope
 Zero temperature only; T-Species checks only that every density enters the energy, not that its term is physically

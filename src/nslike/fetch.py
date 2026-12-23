@@ -47,7 +47,7 @@ from nsdata import sha256  # shared streaming hash; legacy name retained
 def pinned_raw_sha256(dataset_id: str) -> str | None:
     if not MANIFEST.exists():
         return None
-    return json.loads(MANIFEST.read_text()).get(dataset_id, {}).get("raw_sha256")
+    return json.loads(MANIFEST.read_text(encoding="utf-8")).get(dataset_id, {}).get("raw_sha256")
 
 
 def _atomic_replace(tmp: Path, final: Path) -> None:
@@ -117,7 +117,7 @@ def verify_standardized(d: Dataset) -> dict:
     if not side.exists():
         raise CacheIntegrityError(f"{d.id}: no provenance sidecar for {std.name} (made by an older or unknown process);"
                                   " rerun python -m nslike.fetch or load(..., restandardize=True)")
-    meta = json.loads(side.read_text())
+    meta = json.loads(side.read_text(encoding="utf-8"))
     problems = []
     if meta.get("transform_version") != TRANSFORM_VERSION:
         problems.append(f"transform {meta.get('transform_version')!r} != {TRANSFORM_VERSION!r}")
@@ -162,7 +162,7 @@ def load(dataset_id: str, bw_scale: float = 1.0, n_grid: int = 512, restandardiz
 def main(argv: list[str]) -> None:
     record = "--record" in argv
     ids = [a for a in argv if not a.startswith("--")] or list(REGISTRY)
-    manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     for i in ids:
         d = REGISTRY[i]
         raw = fetch_raw(d)

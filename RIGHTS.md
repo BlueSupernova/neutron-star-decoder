@@ -15,5 +15,4 @@ own acknowledgments. No datasets or runtime dependencies are vendored. Their
 licenses remain separate. See THIRD_PARTY_NOTICES.md and docs/DATA.md.
 
 The license covers this export, not the entire research repository, external data,
-papers, verification projects or historical research materials. Publication is a
-separate owner action; this directory does not announce an existing public host.
+papers, verification projects or historical research materials.

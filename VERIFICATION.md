@@ -1,5 +1,26 @@
 # Verification scope
 
+## Unreleased fixes, 2026-12-23
+
+Run on Linux x86-64 in new environments:
+
+- 332 tests pass on CPython 3.11, 3.12 and 3.13, and with the oldest supported numpy and
+  scipy. One SciPy quadrature warning, in a test's own comparison integral, remains.
+- The wheel and source archive build and pass `twine check --strict`. The unpacked source
+  archive's tests and the three examples pass against the installed wheel.
+- All 66 deliberate errors in `tests/mutants.py` are caught. Of the 48 used in the
+  preceding audit, the tests of the first alpha caught 10.
+- An independent solver (`tests/reference_solver.py`) agrees on mass, radius, tidal
+  deformability and moment of inertia: to 1e-7 for the bag model, and to 2e-3 for tables and
+  hybrids, where table interpolation dominates. Two piecewise polytropes of Read et al.
+  (2009) agree with their published maximum mass and radius to 0.1%, and moment of inertia
+  to 0.3%.
+
+Not run: Windows and macOS (the CI jobs are new), real observational data, nested sampling.
+The near-critical radial benchmark below is unchanged.
+
+## First alpha
+
 The earlier Linux preparation recorded 381 required-data science/framework tests,
 62 unchanged goldens and six Linux wheel/sdist installations on CPython
 3.11–3.13. Those are historical results on earlier artifacts. They are not a
