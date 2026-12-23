@@ -1,0 +1,67 @@
+# NSLang reaction and conservation database (CORE-SPEC stage A1), schema 0.1.
+# Charges: B baryon number, Q electric charge (units of e), S strangeness, Le and Lmu lepton family numbers.
+# 'escapes: true' marks species that leave the star (neutrinos); they carry charges but are not composition.
+# Reaction classes: leptonic (weak, emits or absorbs neutrinos), nonleptonic (weak, Delta S = +-1, no leptons),
+# strong (Delta S = 0, conserves every charge). Classes set relaxation-time hierarchies, not rates.
+# Sources for the reaction lists (standard, textbook-level): Haensel, Potekhin & Yakovlev 2007 "Neutron Stars 1";
+# Haensel, Levenfish & Yakovlev 2002 (hyperon bulk viscosity channels); Alford & Haber 2021, arXiv:2009.05181
+# (nonleptonic strangeness-changing rates); Madsen 1992 (quark-matter u+d <-> u+s). Lists, not rate claims.
+species:
+  n:      {B: 1, Q: 0, S: 0, mass_MeV: 939.565}
+  p:      {B: 1, Q: 1, S: 0, mass_MeV: 938.272}
+  Lambda: {B: 1, Q: 0, S: -1, mass_MeV: 1115.683}
+  Sigma-: {B: 1, Q: -1, S: -1, mass_MeV: 1197.449}
+  Xi-:    {B: 1, Q: -1, S: -2, mass_MeV: 1321.71}
+  Xi0:    {B: 1, Q: 0, S: -2, mass_MeV: 1314.86}
+  e:      {Q: -1, Le: 1, mass_MeV: 0.51099895}
+  mu:     {Q: -1, Lmu: 1, mass_MeV: 105.6583755}
+  nu_e:   {Le: 1, escapes: true}
+  nubar_e: {Le: -1, escapes: true}
+  nu_mu:  {Lmu: 1, escapes: true}
+  nubar_mu: {Lmu: -1, escapes: true}
+  u:      {B: 1/3, Q: 2/3, S: 0, mass_MeV: 2.2}
+  d:      {B: 1/3, Q: -1/3, S: 0, mass_MeV: 4.7}
+  s:      {B: 1/3, Q: -1/3, S: -1, mass_MeV: 93.5}
+
+networks:
+  npemu:
+    description: Nucleonic matter with electrons and muons.
+    reactions:
+      DU_e:   {class: leptonic, in: [n], out: [p, e, nubar_e]}
+      DUc_e:  {class: leptonic, in: [p, e], out: [n, nu_e]}
+      MU_e:   {class: leptonic, in: [n, n], out: [n, p, e, nubar_e]}
+      DU_mu:  {class: leptonic, in: [n], out: [p, mu, nubar_mu]}
+      MU_mu:  {class: leptonic, in: [n, n], out: [n, p, mu, nubar_mu]}
+  hyperonic:
+    description: npemu plus Lambda, Sigma-, Xi- and Xi0.
+    include: [npemu]
+    reactions:
+      Lambda_DU:   {class: leptonic, in: [Lambda], out: [p, e, nubar_e]}
+      Sigma_DU:    {class: leptonic, in: [Sigma-], out: [n, e, nubar_e]}
+      Xi_DU:       {class: leptonic, in: [Xi-], out: [Lambda, e, nubar_e]}
+      nn_nLambda:  {class: nonleptonic, in: [n, n], out: [n, Lambda]}
+      np_pLambda:  {class: nonleptonic, in: [n, p], out: [p, Lambda]}
+      nn_pSigma:   {class: nonleptonic, in: [n, n], out: [p, Sigma-]}
+      nLambda_pXi: {class: nonleptonic, in: [n, Lambda], out: [p, Xi-]}
+      nXi_LambdaLambda_weak: {class: nonleptonic, in: [n, Xi0], out: [Lambda, Lambda]}
+      Sigmap_Lambdan: {class: strong, in: [Sigma-, p], out: [Lambda, n]}
+      LambdaLambda_pXi: {class: strong, in: [Lambda, Lambda], out: [p, Xi-]}
+      LambdaLambda_nXi0: {class: strong, in: [Lambda, Lambda], out: [n, Xi0]}
+  quark:
+    description: Unpaired u, d, s quark matter with electrons and muons.
+    reactions:
+      d_ue:   {class: leptonic, in: [d], out: [u, e, nubar_e]}
+      s_ue:   {class: leptonic, in: [s], out: [u, e, nubar_e]}
+      d_umu:  {class: leptonic, in: [d], out: [u, mu, nubar_mu]}
+      ud_us:  {class: nonleptonic, in: [u, d], out: [u, s]}
+
+observations:
+  neutrino_count:
+    description: Number of neutrinos plus antineutrinos emitted per reaction (what neutrino luminosity counts).
+    rule: escaping_count
+  strangeness_change:
+    description: Delta S per reaction (what strangeness relaxation would expose).
+    rule: delta_S
+  charged_lepton_production:
+    description: Net production of e and of mu per reaction (idealized lepton bookkeeping, as in PR #385 pilot 11).
+    rule: [e, mu]

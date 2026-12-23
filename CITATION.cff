@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this software and the scientific methods and datasets used in your analysis."
+title: "Neutron Star Decoder"
+type: software
+authors:
+  - family-names: Meier
+    given-names: Eric
+version: 0.1.0a0
+license: BSD-3-Clause
+abstract: "Cold EOS and neutron-star structure tools with explicitly experimental likelihood, inference and laboratory utilities. Developed substantially using AI-assisted and AI-generated code."

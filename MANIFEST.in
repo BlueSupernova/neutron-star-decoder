@@ -1,0 +1,10 @@
+include README.md CHANGELOG.md API.md api.json compatibility.json manifest.json RIGHTS.md
+include THIRD_PARTY_NOTICES.md VERIFICATION.md CONTRIBUTING.md CITATION.cff LICENSE SCIENCE.md
+include AI_DEVELOPMENT.md DISCLAIMER.md .gitignore .github/workflows/ci.yml
+recursive-include src *.py py.typed *.yaml *.json
+recursive-include tests *.py
+recursive-include examples *.py
+recursive-include docs *.md
+
+include PUBLIC_SNAPSHOT.json RELEASE_NOTES_v0.1.0-alpha.md
+recursive-include models *.nsl

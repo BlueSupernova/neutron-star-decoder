@@ -1,0 +1,117 @@
+{
+ "J0030_Miller2019_3spot": {
+  "raw_sha256": "9e5d6c688592cf5e5d79441f09669ccd8774935d3b6baf95eabad9947ab1c07b",
+  "raw_bytes": 50000307,
+  "url": "https://zenodo.org/records/3473466/files/J0030_3spot_RM.txt?download=1",
+  "member": null,
+  "n_samples": 1000000,
+  "n_eff": 1000000.0000000002,
+  "R_16_50_84": [
+   11.954771515927545,
+   13.011528437293965,
+   14.264949972285985
+  ],
+  "M_16_50_84": [
+   1.2930229274818126,
+   1.4401565987759375,
+   1.5928174472366698
+  ],
+  "published_R": [
+   11.96,
+   13.02,
+   14.26
+  ]
+ },
+ "J0740_Salmi2024": {
+  "raw_sha256": "1549467c64a8801c39213bd28c89737d087cc5ab7a70da1d8d3a32b2d09185c8",
+  "raw_bytes": 40605003,
+  "url": "https://zenodo.org/records/10519473/files/mr_samples_and_contours.tar.gz?download=1",
+  "member": "mr_samples_and_contours/J0740_gamma_NxX_lp40k_se001_mrsamples_post_equal_weights.dat",
+  "n_samples": 379669,
+  "n_eff": 379669.0,
+  "R_16_50_84": [
+   11.606566092807602,
+   12.4881269755316,
+   13.759246342084852
+  ],
+  "M_16_50_84": [
+   2.0044856428992324,
+   2.072787488455093,
+   2.141702627153583
+  ],
+  "published_R": [
+   11.61,
+   12.49,
+   13.77
+  ]
+ },
+ "J0437_Choudhury2024": {
+  "raw_sha256": "6f5f126f33a8aa272484d8373d9446bb5163a0984869103c6bbcaf25f12d8bbc",
+  "raw_bytes": 22400387,
+  "url": "https://zenodo.org/records/13766753/files/headline_result_samples_and_contours.tar.gz?download=1",
+  "member": "headline_result_samples_and_contours/samples/J0437_3C50_BKG_AGN_hiMN_lowXPSI_mrsamples_post_equal_weights.dat",
+  "n_samples": 218553,
+  "n_eff": 218553.0,
+  "R_16_50_84": [
+   10.733313286788151,
+   11.357574532825543,
+   12.300511848810778
+  ],
+  "M_16_50_84": [
+   1.3813888302264865,
+   1.417943331059448,
+   1.4543640059776295
+  ],
+  "published_R": [
+   10.73,
+   11.36,
+   12.31
+  ]
+ },
+ "J0614_Mauviard2025": {
+  "raw_sha256": "3aac9a3f32b0fb0179eedfe001851c57618121f4ac57a7a498cfa017ee4db601",
+  "raw_bytes": 3443637,
+  "url": "https://zenodo.org/records/15603406/files/MR_samples_and_contours.tar.gz?download=1",
+  "member": "J0614_ST_PDT_20kLP_0p05SE_0p1ET_mrsamples_post_equal_weights.dat",
+  "n_samples": 200947,
+  "n_eff": 200947.0,
+  "R_16_50_84": [
+   9.433465163053206,
+   10.292385649425013,
+   11.29479743809992
+  ],
+  "M_16_50_84": [
+   1.3799486097546645,
+   1.444724777312851,
+   1.5078422169236911
+  ],
+  "published_R": [
+   9.43,
+   10.29,
+   11.3
+  ]
+ },
+ "J0614_Miller2026_NICERonly": {
+  "raw_sha256": "2e0a6a264ef2e3f78ffe0552582e22ad35be687973c29cebe60fbdfce650a8c9",
+  "raw_bytes": 188310363,
+  "url": "https://zenodo.org/records/22131748/files/J0614_NICER_rm.txt?download=1",
+  "member": null,
+  "n_samples": 2510799,
+  "n_eff": 928820.7435166639,
+  "R_16_50_84": [
+   9.889216275734926,
+   11.156542497655881,
+   12.755360232807586
+  ],
+  "M_16_50_84": [
+   1.3660786836839212,
+   1.4363512909570875,
+   1.507484911385852
+  ],
+  "published_R": [
+   9.88,
+   11.16,
+   12.77
+  ]
+ }
+}

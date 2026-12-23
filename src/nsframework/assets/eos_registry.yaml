@@ -1,0 +1,131 @@
+models:
+  SLy4_DH2001:
+    family: Skyrme SLy4 unified (Douchin & Haensel 2001, A&A 380, 151)
+    functional: SLy4
+    kind: unified_table
+    provenance: {file: sly4.dat, sha256: a662c79c343e8f11152fafbca99a9a07b925530f8237d219d6e7c8f40cf172e8, source: "Haensel SLy4 table", compose_mirror: "CompOSE 1D/NS/Skyrme/SLY4"}
+    calibration: ["Chabanat et al. 1998 SLy4 fit: doubly magic nuclei, neutron matter (Wiringa et al. 1988)"]
+    usable_for: [structure, composition, crust_reservoir]
+    blocked: {hot: "cold beta-equilibrium table only"}
+    validity: {n_max_fm3: 1.30, t_max_mev: 0.0, causal: true, beta_equilibrium: true}
+    crust: SLy
+    composition: nseos.skyrme.SLY4 beta equilibrium (same functional)
+    status: implemented; M_max and R(M) reproduce DH2001 and CompOSE eos.mr (ledger tov.*, test_compose_real)
+  SLy4_CompOSE:
+    family: Skyrme SLy4 unified (CompOSE table)
+    functional: SLy4
+    kind: unified_table
+    provenance: {resource: nsdata.COMPOSE_SLY4, sha256_thermo: 2bd6548281a66938e87b24db83555deb89cdbcbf61f2bf9dbf909e63cc376f5d}
+    calibration: ["as SLy4_DH2001"]
+    usable_for: [structure, composition]
+    blocked: {hot: "cold table", crust_reservoir: "no crust grid pinned for the CompOSE table; use SLy4_DH2001"}
+    validity: {n_max_fm3: 1.21, t_max_mev: 0.0, causal: true, beta_equilibrium: true}
+    crust: SLy
+    composition: CompOSE eos.compo (same table)
+    status: implemented; reader and consistency checked on the real table
+  BSk24:
+    family: Brussels-Montreal BSk24 (Goriely, Chamel & Pearson 2013; Pearson et al. 2018)
+    functional: BSk24
+    kind: crust_grid
+    provenance: {file: BSk24_composition_grid.csv, sha256: dfb3e721e71979d681599ff002a5dd0582d82014373cf7ece297170a84c91840, note: "crust composition grid only; no BSk24 core table in the toolkit"}
+    calibration: ["2408 atomic masses (AME2012)", "neutron-matter EOS (Li & Schulze 2008)", "symmetry energy J = 30 MeV"]
+    usable_for: []
+    blocked: {structure: "no BSk24 core table pinned", composition: "BSk24 functional not implemented",
+              crust_reservoir: "requires a BSk24 core structure, which is blocked", hot: "cold"}
+    validity: {n_max_fm3: 0.0808, t_max_mev: 0.0, causal: true, beta_equilibrium: true}
+    crust: BSk24
+    composition: BSk24 functional (not implemented)
+    status: crust grid only; core structure BLOCKED until a source table is pinned
+  BSk26:
+    family: Brussels-Montreal BSk26
+    functional: BSk26
+    kind: crust_grid
+    provenance: {file: BSk26_composition_grid.csv, sha256: f6fb92998d4d6eaf28e190ea9249a716466823b732d111e2bbca62ffca79d631}
+    calibration: ["atomic masses", "neutron matter (APR-like stiffer)"]
+    usable_for: []
+    blocked: {structure: "no BSk26 core table pinned", composition: "BSk26 functional not implemented",
+              crust_reservoir: "requires a BSk26 core structure, which is blocked", hot: "cold"}
+    validity: {n_max_fm3: 0.0850, t_max_mev: 0.0, causal: true, beta_equilibrium: true}
+    crust: BSk26
+    composition: BSk26 functional (not implemented)
+    status: crust grid only
+  PP_Read2009:
+    family: Read et al. 2009 piecewise polytrope with SLy crust fit
+    functional: none
+    kind: phenomenological
+    provenance: {source: "Read et al. 2009, PRD 79, 124032, Table II crust", code: nseos.piecewise_polytrope}
+    calibration: []
+    usable_for: [structure]
+    blocked: {composition: "phenomenological pressure law: no composition, so no rates",
+              crust_reservoir: "SLy crust *fit* is not a composition grid", hot: "cold"}
+    validity: {n_max_fm3: 2.5, t_max_mev: 0.0, causal: true, beta_equilibrium: true}
+    crust: SLy_fit
+    composition: none (phenomenological; no composition, so no rates)
+    status: implemented (acausal rows are cut at construction)
+  CSS_hybrid:
+    family: Maxwell transition + constant sound speed on a nucleonic base (Alford, Han & Prakash 2013 parametrization)
+    functional: none
+    kind: parametric_transition
+    provenance: {code: nseos.hybrid_css}
+    calibration: []
+    usable_for: [structure]
+    blocked: {composition: "agnostic quark phase: no species, no rates",
+              crust_reservoir: "crust integrals must use the base model directly (stars whose crust is the base's)",
+              hot: "cold"}
+    validity: {n_max_fm3: 3.0, t_max_mev: 0.0, causal: true}
+    crust: from_base
+    base_required: true
+    composition: none (agnostic quark phase; no rates)
+    status: implemented; 0 < cs2 <= 1 enforced at construction (v0.3); n_B above the jump from mu continuity (v0.3)
+  SelfBound_bag:
+    family: bag-like self-bound matter eps = 4B + P/cs2
+    functional: none
+    kind: analytic
+    provenance: {code: nseos.SelfBound}
+    calibration: []
+    usable_for: [structure]
+    blocked: {composition: "no species", crust_reservoir: "bare self-bound surface, no crust", hot: "cold"}
+    validity: {n_max_fm3: 3.0, t_max_mev: 0.0, causal: true}
+    crust: none
+    composition: none
+    status: implemented
+  SFHo_cold:
+    family: SFHo RMF (Steiner, Hempel & Fischer 2013), cold beta-equilibrium slice
+    functional: SFHo
+    kind: unified_table
+    provenance: {availability: "not distributed", note: "external table not distributed"}
+    calibration: ["nuclear masses and radii", "neutron-star M-R constraints (Steiner et al. 2010)"]
+    usable_for: []
+    blocked: {structure: "table not distributed",
+              composition: "not imported", crust_reservoir: "no SFHo crust grid", hot: "cold slice"}
+    validity: {n_max_fm3: 1.2, t_max_mev: 0.0, causal: true, beta_equilibrium: true}
+    crust: SFHo_NSE
+    composition: SFHo table (same model)
+    status: table not distributed; structure unavailable
+  SFHo_hot:
+    family: SFHo finite temperature (3D table)
+    functional: SFHo
+    kind: hot_table
+    provenance: {availability: "not distributed"}
+    calibration: ["as SFHo_cold"]
+    usable_for: []
+    blocked: {hot: "thermodynamic consistency not accepted; hot use unavailable",
+              structure: "hot table", composition: "hot table", crust_reservoir: "hot table"}
+    validity: {n_max_fm3: 1.2, t_max_mev: 100.0, ye_range: [0.01, 0.6], causal: false}
+    crust: SFHo_NSE
+    composition: SFHo table
+    status: "NOT usable for hot-remnant inference; thermodynamic consistency not accepted"
+  D3D7_holographic:
+    family: D3/D7 probe-brane cold quark matter (Hoyos et al. 2016)
+    functional: D3D7
+    kind: model_quark
+    provenance: {availability: "not distributed"}
+    calibration: ["m0 fixed by matching to a nucleonic EOS (paper's choice)"]
+    usable_for: [structure]
+    blocked: {composition: "probe-brane model: no species", crust_reservoir: "no crust", hot: "cold"}
+    validity: {n_max_fm3: 3.0, t_max_mev: 0.0, causal: true}
+    crust: none
+    composition: none
+    tags: [not-QCD]
+    status: conditional model quark phase, not QCD
+crusts: [SLy, SLy_fit, BSk24, BSk26, SFHo_NSE, none]

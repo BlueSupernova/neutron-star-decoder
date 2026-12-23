@@ -1,0 +1,812 @@
+{
+  "schema_version": 2,
+  "distribution": "neutron-star-decoder",
+  "version": "0.1.0a0",
+  "files": {
+    ".github/workflows/ci.yml": "d01ac543c8620bdc877f179050aea1bec1697127540d88d81ebc2891e3431cfd",
+    ".gitignore": "469a5348d961913596ea949dddb416db0a44466bbbc883a02131b41f640e5d1d",
+    "AI_DEVELOPMENT.md": "090f1ed3b77ef48c1c96130c559fd911ea8f425035aba48cec7b90c2fd84a28d",
+    "API.md": "df106147d2fb0b40ff63f477ef339672a17414e715d24537880d345e4e474b0f",
+    "CHANGELOG.md": "c253d8189d943938f93ba258c74a49b9b2e9f80cebeaf825c5ca6dcbb6f21ef3",
+    "CITATION.cff": "8c8711cc01a1660e8f76ca1f83b1a488d214c0c865354dd72e23f97a3d918b61",
+    "CONTRIBUTING.md": "274ef666d117f464acf07d7147501840c7a1a243ebc87a54ad9c4210879e1faa",
+    "DISCLAIMER.md": "5c994790913d27736fc7b40c9889527735501aef82320f4e98ce37488ec9e7c0",
+    "LICENSE": "7820b921de9467d2e298e1230c650bcf8a8847ab740f6843a2b48e9853ba4fda",
+    "MANIFEST.in": "888684d315b51bb20fb512db1d1135efd53e80036d7c62e9e1c30cd27a20370d",
+    "README.md": "544c637c244ea806de002f094a0381f04c8a7edf2344ab6ed34700cd071977e9",
+    "RELEASE_NOTES_v0.1.0-alpha.md": "2bc8a8a2bafd00457e85093697b3a2c85599f1ea4feb24a8509dbccb137c2908",
+    "RIGHTS.md": "5d831de368d23f27d4f27b43a4d4785999c21f3bb1af13d3026f6f8b6ebfcbd6",
+    "SCIENCE.md": "4d47c7ccc0891e9df261a0b71d0b8d4acfbadc2fedc13398c25eff925445b19e",
+    "THIRD_PARTY_NOTICES.md": "a4af087bd23bd150f5c4b98ca865c35d0f534f409868363d17c896c561c133f2",
+    "VERIFICATION.md": "d1144d7459b8658ec752156ca36441f395449c9acbb128c184ad83e789c7e53f",
+    "api.json": "087c186ff6ac146bf72d30a391f3da368e39ea657dad40b5d23b8103d5dcfa9a",
+    "compatibility.json": "967dbe0891c9416d808b3dc39f30f887f4f5f2188dfb720cf45cd85c9e16f563",
+    "docs/CAPABILITIES.md": "19b417076624e9a940070b89b8c10592cbfc8cea69da8f5338912a760d643231",
+    "docs/DATA.md": "d51d368222d222ac5d95df4d5ccf354afb02a898fca0eb780a595a8d5db39b49",
+    "docs/NSLANG_CONTRACT.md": "1564d81d1e191219501ec68acd65fbbc759e92925ac640973f6b09a7bbe1516e",
+    "docs/NSLANG_SPEC.md": "319fa172ff615e03e228e4c138bf5502548b3a04accd683e76402d892a246587",
+    "docs/PUBLICATION.md": "13c4c4f5a9bba8a79e93cae392e46f318024377b5b3b95dfcde4a537c37fe4de",
+    "examples/cold_star.py": "394fff1b3bbdfad3ebfe3d91dfd63a805314b1b16ce94326389771ce10410fc7",
+    "examples/experimental_constraints.py": "3df08e772cd6f0a1fa1d5b3a846984f36f29980df94782696e6251d0b5365625",
+    "examples/nslang_model.py": "37a023f2e274fac466588d915815bee46b0e9b243895af0238afebf5f7c17bb8",
+    "models/npemu_demo.nsl": "c5624b05a4ba84aa29d62f8800c161d5a0a2bcbceec23f90f6d8f652d77e41e3",
+    "pyproject.toml": "f7020728121fd90492980c3f34a5eb209fec8d4305682af660402b60836f2b4a",
+    "src/nscheck/__init__.py": "6b3d76e506eaaa5b66cd9a103ca1e6fbe797ad7a23db51dc58ffdd793ab41583",
+    "src/nscheck/py.typed": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+    "src/nsdata/__init__.py": "b278d6f93c665c50430a66d62af5d8ce380ff088d523f97c0091d11c982cd8cb",
+    "src/nsdata/py.typed": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+    "src/nseos/__init__.py": "46b266b1c6817ee71c65a97e60b4a3a74ad7783bfe2c9cf6bccb601544d71ce8",
+    "src/nseos/interfaces.py": "7ab6aa8330fdf570b53dd645c9ca12861beaaf56fd7c98ed48ba3937e43134b9",
+    "src/nseos/interpolation.py": "0f23ab5ead701d4cf1aa84cc2faf6c53ad12d0f420d50e57bbbd82d62abc94c8",
+    "src/nseos/models.py": "2a796751fe4d17be23846f1bc38c862dbce2708ae50f158af10de96fe76a9e1b",
+    "src/nseos/py.typed": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+    "src/nseos/registry.py": "d7ef7c184b20deea84501eb385f286a18c394b525be9eae05e0ea57f2b83fc6b",
+    "src/nseos/thermodynamics.py": "5eab4edbca0311c6ed052120d0c2f64f81bdade521051a92e53a98c23071b307",
+    "src/nseos/transitions.py": "2950db41d7380331c2c5b2832df23c99a29572c0976e57aba7d9d27cbfbe080f",
+    "src/nsframework/__init__.py": "c972dab0464afac3821077ce420c7c3c4bd97147ac323f10f34f546feef1860a",
+    "src/nsframework/assets/MANIFEST.json": "05558db2321d9081ce878a7124c6387f43960ca57df0d32aceccfcfd45c15716",
+    "src/nsframework/assets/cold-table.schema.json": "e758c876f589fa89df0b577117cd98280d9f5855c1f4d07937111d59c4915a3f",
+    "src/nsframework/assets/depth_error_model.json": "53986e1cc4a708165440bc3d887889750b6a50bbacd19ebcf9e1aa81a3928e24",
+    "src/nsframework/assets/eos_registry.yaml": "242fb96e5193610d8febefbc1beec3a38223ec1a82c78786d385638c03ce4ebb",
+    "src/nsframework/interchange.py": "f2c6f964ae85e935c2e26a155c086f5e4c222bdd3c93939dfdb03f954ff9c09d",
+    "src/nsframework/py.typed": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+    "src/nsframework/resources.py": "5811a620c8dddb301001472eb06c9e775e246d70d2ed892c06d70c259adaea5a",
+    "src/nsinfer/__init__.py": "1bc84cbba5e6a9ecb8c2b53ea3a1251b31897319b12d63c7937c8c8e8e75ee28",
+    "src/nsinfer/py.typed": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+    "src/nslab/__init__.py": "3270956f376ab721659ee26b214850066eb3596cc47d73e3dad8a99dee00f304",
+    "src/nslab/py.typed": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+    "src/nslang/__init__.py": "4ffb1870bf2fc52643e81f67fa33a613ebaa323b37812d4cdbe64f5c5def67c5",
+    "src/nslang/ir.py": "f5a279250ed79557b580809088e39bf57a810191e29f2d0e1e23e28305f073c3",
+    "src/nslang/reactions.py": "d3c3c6d61a80174eaa1bc390ceedaa904acc7be6a716459d0da7e1ed3093e4df",
+    "src/nslang/reactions.yaml": "eb4f4a9cf54f274c82b0f88ebdf2dffaafbe63f52e5f1f98c1fb988f80ebd841",
+    "src/nslang/units.py": "b1ee4a3aaa274fdb04ac986050e4bf627dd97cb4cce3a28d72e330ba9ce8bc17",
+    "src/nslike/__init__.py": "08553581c41beef182c58481cc1656447ae2e8c3c615de60b77a5faa5337e27d",
+    "src/nslike/certify.py": "ce3d7e11f7d4eeebdac20c99b71bcd2cb2d508e01488318eaadef058fba77b7e",
+    "src/nslike/combine.py": "9baa09842a522bf0287c2466650b5575c76b8203b32e9fc067a31e4bc23610cb",
+    "src/nslike/datasets.py": "5367b9dedf87f1790c7c73328a0d7bdbc081a12dd1a95cd977bb00ae436e7867",
+    "src/nslike/eos_marginal.py": "2ee0a0cf3cc6e0b9857c0b5360ea3200fddfe4a5e6aede933be6173717b19461",
+    "src/nslike/fetch.py": "7b2281f39c642a3e31cca92d00dbae067512cff58728c560c80edbf6dcc46a9d",
+    "src/nslike/guard.py": "34fade31c792ce00d8a9f2b1f93f90a6d8d14496e4fbea4d32c975d8e649e749",
+    "src/nslike/gw.py": "7799d2b9e9be6d804cb1e61c46c49de43af540c8c83d09c4443b991747fed0d6",
+    "src/nslike/kde.py": "b8b1c9f1c058626516227b28f52bc5e5da637ea05248bed9118c2564789e422c",
+    "src/nslike/mr.py": "e6b9c9be41be196cd3d976c091ccc7e7c73ceb5af7930789d5b3f0cc577a4d69",
+    "src/nslike/priors.py": "50b5c1ae55997473ebb241049f67c89b9b3a7cb113325729f8edd3dab8491172",
+    "src/nslike/validation.py": "8e97679008041dc1a3b70ba14feb396bbaed37eaea8c1f478935867abede6cd6",
+    "src/nsstruct/__init__.py": "d2117d2876c7dd90ef17a041ce2d1f966c741c517531fe7facacb3f80b9d4228",
+    "src/nsstruct/branches.py": "3e41d004817b7f32c47418229d83dcff6b45af1e30679f620102b678ed7ef82d",
+    "src/nsstruct/diagnostics.py": "1349854dbeab399ce146977db2379e6ad919710260b509ee1ea10d8f91164aee",
+    "src/nsstruct/profiles.py": "58a0dbd33d764327057ce7eb4b847c5533452e5068027984487253b748d146e7",
+    "src/nsstruct/py.typed": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+    "src/nsstruct/radial.py": "82ad88d2c1baed19cb466942b1175878eb4cfcd23095f22787ddde0f51414cf8",
+    "src/nsstruct/rotation.py": "41106cab9de8b3bb01878ef0916574ad53f90ea36795f951b3d072498d2b3bb3",
+    "src/nsstruct/tides.py": "bd286c9bdc10d0b77b9be082f5b8868b5b91e97a11f85f0bcb0e62f7f1505406",
+    "src/nsstruct/tov.py": "58243db6c624b5d0f59213ff77adaf52e0f28ee5ef03432981c5cd7fcbebd414",
+    "src/nsunits/__init__.py": "ca79eb6589dd5afa6eecf447e83899fc2737f45aad3fb48a8e42a63a2c4124d5",
+    "src/nsunits/py.typed": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+    "tests/notch_fixture.py": "64b2a7df8e829a0efbdc318d42c2eff8805b315873240c47c7fffe0a05959748",
+    "tests/test_cache_integrity.py": "7b53baa145a382df15fc7918a5dcaa070a8f651df143cf9a64ef65e9e71bdf05",
+    "tests/test_car_combine.py": "f50d2a3598122bf3b1a87c6a91e4adcdc3424ad6278742e07f9c925abed9a6a5",
+    "tests/test_car_guard.py": "21e54112d973f0c2829427cf1a6a724e1e68654909a2532024259c7aced9abeb",
+    "tests/test_car_interchange.py": "992cbc571bd344474c8b86228b530c08141309265f841bcc2cb65d3aeeec705c",
+    "tests/test_car_lab.py": "0560d11e4c3abffce8bf6cca9bb2de4fe3faee560d299b78eccd4de4c569d928",
+    "tests/test_car_structure.py": "3aed3aff87d2ed87ecf7db5bd486695183e2e6fb8fafbc5352e8fcc645f4b2ef",
+    "tests/test_certify.py": "7d791257ef150a41a9004d027526267a565a92e341cb30d9f6ab7ff29070f0c7",
+    "tests/test_guard_nonfinite.py": "8d9f3008fdf25865998dbe20059c0189e6f5a02aa02d24d8b581f90e8d49f7f1",
+    "tests/test_infer_v02.py": "75fc2bb269b7e64e284e18e94c9f9f0fb0f8762ad88dc8fbad7832a812ef3d37",
+    "tests/test_interchange.py": "45287f30bcf53473ccc526963a0f7fbc017f77b2b1fb3564239b2d2dda871324",
+    "tests/test_interchange_guards.py": "15123ef5d96996d5fd74fc77e9c1436a483c31a7f2d88144063dacf3e7ba721d",
+    "tests/test_notch.py": "beef618961939f64a5288865cc9c2d494fc359ac0f7249e94562c5e12214dcac",
+    "tests/test_nslang.py": "efd5360696b80f88771a0cbfe2f8171b509f5dae94d9376cf2845b11580c4479",
+    "tests/test_postaudit_likelihood.py": "758eb62de9a6760043debf4d469481f6d5314de1c3bf7297661ea7bff3f0e245",
+    "tests/test_release.py": "2ea0abae87258b1f9b24733ed4dc02e5f0133848d538dead2507fa96e713067c",
+    "tests/test_synthetic.py": "f3ef87bd2c0eaa019743fb996520325c446786164dbf17cb4c50f7469b14442d",
+    "tests/test_weighted_direct.py": "ce3a56226a2e904d75f6036dc53e10e6b8650b20d10b287cd5ec5f629263b7d5"
+  },
+  "source_files": [
+    {
+      "target": "src/nsunits/__init__.py",
+      "sha256": "305ed93d5722f03fc19ff69266c03a07d393c039468bfb5dc9ddaad8d6204ef5",
+      "transform": "append-exports",
+      "module": "nsunits",
+      "exports": [
+        "C_CGS",
+        "G_CGS",
+        "GM_SUN_CGS",
+        "M_SUN_G",
+        "HBARC_MEV_FM",
+        "HBAR_MEV_S",
+        "MEV_ERG",
+        "K_B_MEV",
+        "M_U_MEV",
+        "M_N_MEV",
+        "M_P_MEV",
+        "M_E_MEV",
+        "ALPHA_EM",
+        "G_F_MEV2",
+        "SIN_CABIBBO_PDG",
+        "SIN_CABIBBO_LEGACY",
+        "N_SAT_FM3",
+        "GM_SUN_KM",
+        "MEVFM3_TO_ERGCM3",
+        "MEVFM3_TO_GCM3",
+        "MEVFM3_TO_KM2",
+        "DYNCM2_TO_MEVFM3",
+        "GCM3_TO_MEVFM3",
+        "M_U_G",
+        "mevfm3_to_km2",
+        "km2_to_mevfm3",
+        "msun_to_km",
+        "km_to_msun",
+        "kelvin_to_mev"
+      ]
+    },
+    {
+      "target": "src/nscheck/__init__.py",
+      "sha256": "70403a4390452ab7651200dda480faed851778537504070b65b2c6bdadf50f59",
+      "transform": "append-exports",
+      "module": "nscheck",
+      "exports": [
+        "energy_from_pressure",
+        "first_law_mismatch",
+        "check_limit",
+        "first_law_residual",
+        "Dim",
+        "VELOCITY",
+        "ENERGY",
+        "PRESSURE",
+        "GRAV_CONST",
+        "EMISSIVITY"
+      ]
+    },
+    {
+      "target": "src/nseos/__init__.py",
+      "sha256": "37d0cb986aba0025c77ab0039cedb73478c96a73c86185dce4c4335650e35f3c",
+      "transform": "append-exports",
+      "module": "nseos",
+      "exports": [
+        "AcausalEOSError",
+        "UnavailableMicrophysicsError",
+        "EOS",
+        "TabulatedEOS",
+        "PhaseChain",
+        "from_table",
+        "SelfBound",
+        "Incompressible",
+        "Composite",
+        "hybrid_css",
+        "piecewise_polytrope",
+        "consistency_report",
+        "read_compose_cold"
+      ]
+    },
+    {
+      "target": "src/nseos/interfaces.py",
+      "sha256": "7595c474c85a49b9aa8ae41648fd2e1aa67e01f132960274c2a84c465833d676",
+      "transform": "append-exports",
+      "module": "nseos.interfaces",
+      "exports": [
+        "ColdEOS"
+      ]
+    },
+    {
+      "target": "src/nseos/models.py",
+      "sha256": "8ebc0d0e9787e521bcafda13fde2dab558aecb4426bc6a7bdff2a9b051e63fd0",
+      "transform": "append-exports",
+      "module": "nseos.models",
+      "exports": [
+        "EOS",
+        "TabulatedEOS",
+        "SelfBound",
+        "Incompressible",
+        "piecewise_polytrope"
+      ]
+    },
+    {
+      "target": "src/nseos/interpolation.py",
+      "sha256": "e3f4b86ac28c47c11ace82c8740f306cae36a67dbccc2132ab322b2d4210c778",
+      "transform": "append-exports",
+      "module": "nseos.interpolation",
+      "exports": [
+        "TabulatedEOS",
+        "read_compose_cold"
+      ]
+    },
+    {
+      "target": "src/nseos/transitions.py",
+      "sha256": "df8fd54eaeb50f64cbfc653ed6c11c9f366a6fc0b5256a9cca31e5130502d0a7",
+      "transform": "append-exports",
+      "module": "nseos.transitions",
+      "exports": [
+        "PhaseChain",
+        "Composite",
+        "hybrid_css",
+        "from_table"
+      ]
+    },
+    {
+      "target": "src/nseos/thermodynamics.py",
+      "sha256": "c900be43cba227a7b00b52200400a72566b474542d537ae80fe667b7eaa800f8",
+      "transform": "append-exports",
+      "module": "nseos.thermodynamics",
+      "exports": [
+        "consistency_report"
+      ]
+    },
+    {
+      "target": "src/nseos/registry.py",
+      "sha256": "b02697905f68de42067d3599fea11b3085d211efee58797c3bc196c2ee03e25b",
+      "transform": "append-exports",
+      "module": "nseos.registry",
+      "exports": []
+    },
+    {
+      "target": "src/nsstruct/__init__.py",
+      "sha256": "d6102f32ce8df5f58eec68d42fdc36c87d90e4ea2c407d30b64a594404e6d8e3",
+      "transform": "append-exports",
+      "module": "nsstruct",
+      "exports": [
+        "Star",
+        "solve_star",
+        "sequence",
+        "stable_branches",
+        "max_mass",
+        "star_of_mass",
+        "love_k2",
+        "i_love_fit",
+        "Profile",
+        "profile",
+        "DiagnosticEOS"
+      ]
+    },
+    {
+      "target": "src/nsstruct/tov.py",
+      "sha256": "a0c4296c288a1a6870473df33d7c27de209820afdae1acb4f9e42ce5917301fb",
+      "transform": "append-exports",
+      "module": "nsstruct.tov",
+      "exports": [
+        "Star",
+        "solve_star",
+        "sequence",
+        "max_mass",
+        "star_of_mass"
+      ]
+    },
+    {
+      "target": "src/nsstruct/tides.py",
+      "sha256": "e026e8faffe31af6e6e04e5e0d95bd7303b14fd3fd0b286740d61bf82519d2cc",
+      "transform": "append-exports",
+      "module": "nsstruct.tides",
+      "exports": [
+        "love_k2"
+      ]
+    },
+    {
+      "target": "src/nsstruct/rotation.py",
+      "sha256": "02147220c2578ebbe7b058234e61a2a7a9d4886c42da5a512ca9c75ddf086b9c",
+      "transform": "append-exports",
+      "module": "nsstruct.rotation",
+      "exports": [
+        "i_love_fit"
+      ]
+    },
+    {
+      "target": "src/nsstruct/branches.py",
+      "sha256": "237e13cf6e78663fae910c9f59cafde6148f192bfc095edf6b51c024baacfe8d",
+      "transform": "append-exports",
+      "module": "nsstruct.branches",
+      "exports": [
+        "AmbiguousMassError",
+        "IncompleteCensusError",
+        "OpenEndedSequenceError",
+        "Branch",
+        "CensusStatus",
+        "StellarSequence",
+        "scan"
+      ]
+    },
+    {
+      "target": "src/nsstruct/profiles.py",
+      "sha256": "6a1cdcad69fb10865d47a874b8c10e136bd2f3e413da4ac231cfefe6ff451534",
+      "transform": "append-exports",
+      "module": "nsstruct.profiles",
+      "exports": [
+        "Layer",
+        "LayeredProfile",
+        "profile_layers"
+      ]
+    },
+    {
+      "target": "src/nsstruct/radial.py",
+      "sha256": "c3ec3fae4ba421bfcb2dac4e9dae7d4220e1cf1087ed9cbcaa4587ca3eb7cb49",
+      "transform": "append-exports",
+      "module": "nsstruct.radial",
+      "exports": [
+        "RadialResult",
+        "fundamental_mode"
+      ]
+    },
+    {
+      "target": "src/nsframework/__init__.py",
+      "sha256": "f2ffcdbcbd3a0c7517ba2149e26769ed385a35afbb95071e58d4421473f07787",
+      "transform": "append-exports",
+      "module": "nsframework",
+      "exports": []
+    },
+    {
+      "target": "src/nsframework/resources.py",
+      "sha256": "080cbce68137c57ea58e5a4670f08345d329f23f036f5ba80f768ee11b295802",
+      "transform": "public-resources",
+      "module": "nsframework.resources",
+      "exports": [
+        "tables"
+      ]
+    },
+    {
+      "target": "src/nsdata/__init__.py",
+      "sha256": "a021b6033b7752b5aa53eca3eb47be70268dfffb1a2edad9a806168ddbe17d3a",
+      "transform": "sha256-only",
+      "module": "nsdata",
+      "exports": [
+        "sha256"
+      ]
+    },
+    {
+      "target": "src/nsunits/py.typed",
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nscheck/py.typed",
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nseos/py.typed",
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nsstruct/py.typed",
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nsdata/py.typed",
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nsframework/py.typed",
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nsframework/assets/eos_registry.yaml",
+      "sha256": "1b9f64eccbd03294fee64e167b2ec135abb5f14e080b67daef8fd84c7786031c",
+      "transform": "registry-metadata"
+    },
+    {
+      "target": "src/nsstruct/diagnostics.py",
+      "sha256": "a8f0b913a5ec3a21009e15a3ae79fa38e0315b7de88035e15d84aa14b1c6aaf3",
+      "transform": "append-exports",
+      "module": "nsstruct.diagnostics",
+      "exports": [
+        "DiagnosticEOS"
+      ]
+    },
+    {
+      "target": "src/nslike/__init__.py",
+      "sha256": "6a80e03ace77401ce820c5640335a15de18996b45cf728045bb009e1c3e58529",
+      "transform": "append-exports",
+      "module": "nslike",
+      "exports": [
+        "REGISTRY",
+        "Dataset",
+        "Branch",
+        "MassPopulation",
+        "log_marginal",
+        "DoubleCountingError",
+        "JointLikelihood",
+        "GridKDE2D",
+        "MRLikelihood"
+      ]
+    },
+    {
+      "target": "src/nslike/datasets.py",
+      "sha256": "a208338572cacad09f48e8f21cfca01cc29738faf479b53b9d72db28574921bd",
+      "transform": "append-exports",
+      "module": "nslike.datasets",
+      "exports": [
+        "Dataset",
+        "Measurement",
+        "REGISTRY",
+        "MEASUREMENTS"
+      ]
+    },
+    {
+      "target": "src/nslike/combine.py",
+      "sha256": "d2d7fc65ff02184d0ae13ce6ad75660a68f18f1c34d1dedafed93794927dc81a",
+      "transform": "append-exports",
+      "module": "nslike.combine",
+      "exports": [
+        "DoubleCountingError",
+        "sample_fingerprint",
+        "relation",
+        "check_independent",
+        "JointLikelihood"
+      ]
+    },
+    {
+      "target": "src/nslike/guard.py",
+      "sha256": "dffb8dcdd0c25d1844bf961463e71691690022990932f18a3ed5da282d10d5b7",
+      "transform": "append-exports",
+      "module": "nslike.guard",
+      "exports": [
+        "LikelihoodEval",
+        "DepthErrorModel",
+        "TailLikelihoodError",
+        "UncalibratedEstimatorError",
+        "integrate",
+        "classify",
+        "worst_certification"
+      ]
+    },
+    {
+      "target": "src/nslike/kde.py",
+      "sha256": "d430b082e7e9022026f9447a311be1df248df3574ad25276cdadb983eacdce6f",
+      "transform": "append-exports",
+      "module": "nslike.kde",
+      "exports": [
+        "GridKDE2D"
+      ]
+    },
+    {
+      "target": "src/nslike/mr.py",
+      "sha256": "57a730b8cc448eab974c72aadd6d55343f20287ecc2e38ac5494fda587957197",
+      "transform": "append-exports",
+      "module": "nslike.mr",
+      "exports": [
+        "MRLikelihood"
+      ]
+    },
+    {
+      "target": "src/nslike/priors.py",
+      "sha256": "daa331bc8aea4d8ecb323a2be9f79c67c505abd2768ce525c93bafdb0e7a4a95",
+      "transform": "append-exports",
+      "module": "nslike.priors",
+      "exports": [
+        "FlatMR",
+        "UniformCompactnessUniformMass",
+        "UniformInverseCompactness"
+      ]
+    },
+    {
+      "target": "src/nslike/eos_marginal.py",
+      "sha256": "1738780dc1b4418e06b6934764cf33bfd5b3fbd92c336082f2a19a4383057dc8",
+      "transform": "append-exports",
+      "module": "nslike.eos_marginal",
+      "exports": [
+        "Branch",
+        "BranchPrior",
+        "MassPopulation",
+        "log_marginal"
+      ]
+    },
+    {
+      "target": "src/nslike/fetch.py",
+      "sha256": "518f1b09943ec05a9f03bf5a293b91761aed15128ac804d1bc81f67441b5a440",
+      "transform": "append-exports",
+      "module": "nslike.fetch",
+      "exports": [
+        "CacheIntegrityError",
+        "cache_dir",
+        "fetch_raw",
+        "standardize",
+        "verify_standardized",
+        "load"
+      ]
+    },
+    {
+      "target": "src/nslike/gw.py",
+      "sha256": "0843da0ac193fc7e0ef2366ef249c7da85b61ae7b75e6b69de6b52d01b27a24c",
+      "transform": "append-exports",
+      "module": "nslike.gw",
+      "exports": [
+        "GWTidalLikelihood",
+        "lambda_tilde",
+        "masses",
+        "prior_lt_given_q",
+        "jacobian_m1m2_to_mc_q",
+        "open_gwtc1_verified",
+        "load_gwtc1"
+      ]
+    },
+    {
+      "target": "src/nslike/certify.py",
+      "sha256": "75032c03194ec800a29728ba5dcc3e9c1952ad29f96b91472f1088db2137ba2b",
+      "transform": "append-exports",
+      "module": "nslike.certify",
+      "exports": [
+        "Certificate",
+        "diagnose_stability",
+        "certify"
+      ]
+    },
+    {
+      "target": "src/nslike/validation.py",
+      "sha256": "70e4a3c5662bcaabccb2368bb0c43e11f27ed6a8811ad8542259b7030718a546",
+      "transform": "append-exports",
+      "module": "nslike.validation",
+      "exports": [
+        "SyntheticAnalysis",
+        "draw_posterior",
+        "straight_curve",
+        "exact_log_ratio"
+      ]
+    },
+    {
+      "target": "src/nsinfer/__init__.py",
+      "sha256": "e3f31e305d3da075072e945c8a158492da2ed9d18c379ee186f6133fc6b5fd8c",
+      "transform": "append-exports",
+      "module": "nsinfer",
+      "exports": [
+        "kish_ess",
+        "pareto_khat",
+        "IntegrationReference",
+        "nested_evidence",
+        "sobol_indices",
+        "sbc_uniformity",
+        "GPEmulator",
+        "FlatMassPopulation",
+        "TwoGaussianMassPopulation",
+        "EvidenceGuardError",
+        "EvidenceInputError",
+        "evidence_inputs",
+        "guarded_log_evidence",
+        "EvidenceBudget",
+        "OutOfDistributionError",
+        "EmulatorNotCertifiedError",
+        "ValidatedEmulator",
+        "run_sbc"
+      ]
+    },
+    {
+      "target": "src/nsinfer/py.typed",
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nslab/__init__.py",
+      "sha256": "8766731caff371f88e4ab421c83618a11a7a1a6e73968b958dde342dc3a62858",
+      "transform": "append-exports",
+      "module": "nslab",
+      "exports": [
+        "HypernuclearSet",
+        "load_hypernuclear",
+        "GaussianConstraint",
+        "BandConstraint",
+        "PREX2_RSKIN_PB208",
+        "CREX_RSKIN_CA48"
+      ]
+    },
+    {
+      "target": "src/nslab/py.typed",
+      "sha256": "95aebb28195b8d737effe0df18d71d39c8d8ba6569286fd3930fbc9f9767181e",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nsframework/interchange.py",
+      "sha256": "ea9c63cdda0f84ae7eb11291a061d9eee67ad09e3e61680f1122fb7b9bf671ee",
+      "transform": "append-exports",
+      "module": "nsframework.interchange",
+      "exports": [
+        "read",
+        "write",
+        "validate"
+      ]
+    },
+    {
+      "target": "src/nsframework/assets/cold-table.schema.json",
+      "sha256": "e758c876f589fa89df0b577117cd98280d9f5855c1f4d07937111d59c4915a3f",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nsframework/assets/depth_error_model.json",
+      "sha256": "53986e1cc4a708165440bc3d887889750b6a50bbacd19ebcf9e1aa81a3928e24",
+      "transform": "copy"
+    },
+    {
+      "target": "src/nsframework/assets/MANIFEST.json",
+      "sha256": "05558db2321d9081ce878a7124c6387f43960ca57df0d32aceccfcfd45c15716",
+      "transform": "copy"
+    },
+    {
+      "target": "tests/test_car_structure.py",
+      "sha256": "3aed3aff87d2ed87ecf7db5bd486695183e2e6fb8fafbc5352e8fcc645f4b2ef",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_car_lab.py",
+      "sha256": "0560d11e4c3abffce8bf6cca9bb2de4fe3faee560d299b78eccd4de4c569d928",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_infer_v02.py",
+      "sha256": "75fc2bb269b7e64e284e18e94c9f9f0fb0f8762ad88dc8fbad7832a812ef3d37",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_car_interchange.py",
+      "sha256": "992cbc571bd344474c8b86228b530c08141309265f841bcc2cb65d3aeeec705c",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_interchange.py",
+      "sha256": "45287f30bcf53473ccc526963a0f7fbc017f77b2b1fb3564239b2d2dda871324",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_interchange_guards.py",
+      "sha256": "15123ef5d96996d5fd74fc77e9c1436a483c31a7f2d88144063dacf3e7ba721d",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_car_guard.py",
+      "sha256": "21e54112d973f0c2829427cf1a6a724e1e68654909a2532024259c7aced9abeb",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_car_combine.py",
+      "sha256": "f50d2a3598122bf3b1a87c6a91e4adcdc3424ad6278742e07f9c925abed9a6a5",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_synthetic.py",
+      "sha256": "849eec69d43724cf756feae9f5884f980f22153a31b8f66b2d066b600c5c58b3",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_weighted_direct.py",
+      "sha256": "ce3a56226a2e904d75f6036dc53e10e6b8650b20d10b287cd5ec5f629263b7d5",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_guard_nonfinite.py",
+      "sha256": "8d9f3008fdf25865998dbe20059c0189e6f5a02aa02d24d8b581f90e8d49f7f1",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_cache_integrity.py",
+      "sha256": "b3c86f8eb4164706f246315005216503cc40d1c2bd18a8fae5c3c8a6dafd3063",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_certify.py",
+      "sha256": "7d791257ef150a41a9004d027526267a565a92e341cb30d9f6ab7ff29070f0c7",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/test_postaudit_likelihood.py",
+      "sha256": "d5a5b0250776b51ca032d0f3033037b4a9d6380719443d0cf60daeba57d2fa2c",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "tests/notch_fixture.py",
+      "sha256": "b17cf3640560d39d1fb1cd965e3385bd46c731b0cd737fbbc71ebe59c3bb254e",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "src/nslang/__init__.py",
+      "sha256": "378c9e943883c3bf09f3ae42b7eb56fc7f969a05cb753c3eb2791594e0df5b74",
+      "transform": "append-exports",
+      "module": "nslang",
+      "exports": [
+        "NSLangError",
+        "TypedModel",
+        "compile_model",
+        "Network",
+        "load",
+        "Dim",
+        "DimensionError",
+        "dim_of",
+        "parse_dim"
+      ]
+    },
+    {
+      "target": "src/nslang/ir.py",
+      "sha256": "c50c2facd568b54969d6cbe14ba73b7f469010c2aeb7ff1f67eda81e6a47d1c9",
+      "transform": "append-exports",
+      "module": "nslang.ir",
+      "exports": [
+        "NSLangError",
+        "TypedModel",
+        "compile_model",
+        "without_species"
+      ]
+    },
+    {
+      "target": "src/nslang/units.py",
+      "sha256": "d2568e5af3d54ad3c23954fa7e97dc71eccf27743186359424724bca079e31f1",
+      "transform": "append-exports",
+      "module": "nslang.units",
+      "exports": [
+        "Dim",
+        "DimensionError",
+        "dim_of",
+        "parse_dim",
+        "ONE",
+        "ENERGY",
+        "LENGTH",
+        "DENSITY",
+        "ENERGY_DENSITY",
+        "HBARC",
+        "HBARC_MEV_FM"
+      ]
+    },
+    {
+      "target": "src/nslang/reactions.py",
+      "sha256": "91f31ba8801faf24a7eed89b2039bf92db17df4fe323ec449a0878083550cb5a",
+      "transform": "append-exports",
+      "module": "nslang.reactions",
+      "exports": [
+        "Network",
+        "load",
+        "report"
+      ]
+    },
+    {
+      "target": "src/nslang/reactions.yaml",
+      "sha256": "eb4f4a9cf54f274c82b0f88ebdf2dffaafbe63f52e5f1f98c1fb988f80ebd841",
+      "transform": "copy"
+    },
+    {
+      "target": "models/npemu_demo.nsl",
+      "sha256": "82d62557f8524caa459d742aaa72e724de7cb04b9bf3af95786d8aa2b0192812",
+      "transform": "copy"
+    },
+    {
+      "target": "tests/test_nslang.py",
+      "sha256": "890fa87c14333d77772d3afe5e2a23d6efd60d55975eb9dc537339bea5b725f1",
+      "transform": "standalone-test"
+    },
+    {
+      "target": "docs/NSLANG_SPEC.md",
+      "sha256": "a25e8cf80a3d04b5ecfc20767b3c43e2b0ccb98c2c708297820319fc3ecdf19c",
+      "transform": "public-doc"
+    },
+    {
+      "target": "docs/NSLANG_CONTRACT.md",
+      "sha256": "14f9c2f3081eda5b2a8f580cbca678e792ebfe0323f30c123615df0e68dffb11",
+      "transform": "public-doc"
+    }
+  ],
+  "license_status": "BSD-3-Clause",
+  "dependencies": [
+    "numpy>=2.3,<3",
+    "scipy>=1.16,<2",
+    "sympy>=1.14,<2",
+    "mpmath>=1.3,<2",
+    "PyYAML>=6,<7"
+  ],
+  "optional_dependencies": {
+    "test": [
+      "pytest>=8,<10",
+      "jsonschema>=4.26,<5"
+    ],
+    "build": [
+      "build>=1,<2",
+      "twine>=6,<7"
+    ],
+    "interchange": [
+      "jsonschema>=4.26,<5"
+    ],
+    "inference": [
+      "dynesty>=3,<4"
+    ],
+    "observations": [
+      "h5py>=3.14,<4"
+    ]
+  },
+  "integrity": "SHA256 of every payload file; manifest.json excludes itself. ZIP digest is recorded separately.",
+  "provenance": "Source SHA256 values identify reviewed inputs, not transformed payloads. Public transformations: API annotations; local digest extraction; registry comments, internal narrative and local paths removed; registry module overview replaced; reviewed public table resolver; synthetic tests relocated. Numerical declarations unchanged."
+}

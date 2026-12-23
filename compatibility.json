@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "api_version": "0.1",
+  "stable": "Import, signature, units, return meaning and documented numerical behavior preserved within a major version; removal requires two minor releases and at least 90 days of DeprecationWarning plus migration notes.",
+  "provisional": "Changes require a minor version, changelog and migration notes; aliases retained for at least one minor release unless unsafe.",
+  "experimental": "May change in a minor alpha; never silently promoted; explicit catalog tier change and independent scoped evidence required.",
+  "safety_exception": "Unsafe behavior may be rejected in a patch with an advisory and changelog; golden values/tolerances may not be silently changed.",
+  "numerics": "No bitwise cross-platform promise. Preserve documented tolerances; record representation, solver and physical uncertainty separately.",
+  "scope": "Only cataloged symbols and members; incidental imports and unlisted module internals are private.",
+  "extensions": "New packages require additive namespaces, explicit exports, rights/dependency review and versioned contracts; existing symbols cannot acquire new units, defaults or semantics by installing an extra. Shared import names prohibit coinstallation with the private distribution."
+}
