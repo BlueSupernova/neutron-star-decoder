@@ -1,5 +1,4 @@
 """Standalone synthetic core regressions and export-boundary checks."""
-import hashlib
 import importlib
 import json
 from pathlib import Path
@@ -14,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_catalog_exports_resolve():
-    catalog = json.loads((ROOT/'api.json').read_text())
+    catalog = json.loads((ROOT/'api.json').read_text(encoding='utf-8'))
     for symbol in catalog['symbols']:
         module, name = symbol.rsplit('.', 1)
         imported = importlib.import_module(module)
@@ -55,14 +54,16 @@ def test_only_explicit_external_table_directory(monkeypatch, tmp_path):
     assert tables() == tmp_path
 
 
-def test_manifest_source_and_metadata_payloads():
-    # Builds/tests may add cache/egg-info directories; verify the frozen payload itself.
-    manifest = json.loads((ROOT/'manifest.json').read_text())
-    for relative, expected in manifest['files'].items():
-        assert hashlib.sha256((ROOT/relative).read_bytes()).hexdigest() == expected, relative
-    assert manifest['license_status'] == 'BSD-3-Clause'
+def test_catalog_lists_exactly_the_public_names():
+    # Hashes and full API text are checked for version tags only: python scripts/release_files.py --check
+    catalog = json.loads((ROOT/'api.json').read_text(encoding='utf-8'))['symbols']
+    modules = {'.'.join(f.relative_to(ROOT/'src').with_suffix('').parts).removesuffix('.__init__')
+               for f in (ROOT/'src').rglob('*.py')}
+    public = {f'{m}.{name}': tier for m in modules
+              for name, tier in getattr(importlib.import_module(m), '__api_stability__', {}).items()}
+    assert public == {s: d['tier'] for s, d in catalog.items()}, 'run python scripts/release_files.py'
     for f in ROOT.joinpath('src').rglob('*.py'):
-        assert ('/'+'workspace'+'/') not in f.read_text()
+        assert ('/'+'workspace'+'/') not in f.read_text(encoding='utf-8')
 
 
 def test_gw_integrity_gate_does_not_need_optional_parser(monkeypatch, tmp_path):

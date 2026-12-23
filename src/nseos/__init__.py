@@ -10,6 +10,7 @@ Also: consistency_report (first law, monotonicity, causality, stability) and rea
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -28,6 +29,20 @@ class AcausalEOSError(ValueError):
 
 class UnavailableMicrophysicsError(NotImplementedError):
     """A quantity the model does not define was requested (e.g. composition of an agnostic quark phase)."""
+
+
+class MissingCrustWarning(UserWarning):
+    """A table starts above crust densities, so its outer layers come from a generic extension, not from the table."""
+
+
+CRUST_ROW_FM3 = 0.01   # a table whose first row is above this has no inner-crust rows (crust-core transition ~0.08)
+
+
+def _positive(name: str, value) -> float:
+    number = isinstance(value, (int, float, np.integer, np.floating)) and not isinstance(value, bool)
+    if not number or not np.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be a finite number > 0, got {value!r}")
+    return float(value)
 
 
 class EOS:
@@ -66,7 +81,8 @@ class EOS:
 class TabulatedEOS(EOS):
     """Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates
     dP/dh = eps + P at the 0.3% level — a documented failure). Below the first row a Gamma = 4/3 extension
-    matched in P and eps continues to P = 0."""
+    matched in P and eps continues to P = 0. If the first row is above ``CRUST_ROW_FM3`` that extension replaces the
+    whole crust and can add kilometers to the radius, so a MissingCrustWarning is issued."""
     n: np.ndarray
     p: np.ndarray
     e: np.ndarray
@@ -99,6 +115,10 @@ class TabulatedEOS(EOS):
             raise ValueError("lowest table row is too stiff for a Gamma=4/3 extension")
         else:
             h0 = float(np.log1p(4 * p0**0.25 / a))
+            if n[0] > CRUST_ROW_FM3:
+                warnings.warn(f"{self.label}: the first row is at n = {n[0]:.3g} fm^-3, so the crust is a generic "
+                              "Gamma = 4/3 extension; radii and tidal deformabilities depend on it. Join a crust table "
+                              "to remove this.", MissingCrustWarning, stacklevel=3)
         h = h0 + cumulative_trapezoid(pf / (ef + pf), lp, initial=0.0)
         self._h, self._p, self._e, self._n = h, pf, ef, nf
         self._dedp = np.gradient(ef, pf)
@@ -143,7 +163,7 @@ class TabulatedEOS(EOS):
         """Columns: index, n_B [fm^-3], rho [g cm^-3] (total mass-energy density), P [dyn cm^-2].
 
         v0.3: ``registry_id`` is set only if the file's SHA256 matches a registered model's provenance hash."""
-        rows = [ln.split() for ln in Path(path).read_text().splitlines() if ln.strip() and ln.split()[0].isdigit()]
+        rows = [ln.split() for ln in Path(path).read_text(encoding="utf-8").splitlines() if ln.strip() and ln.split()[0].isdigit()]
         a = np.array([[float(r[1]), float(r[2]), float(r[3])] for r in rows])
         a = a[np.argsort(a[:, 0])]
         out = cls(a[:, 0], a[:, 2] * DYNCM2_TO_MEVFM3, a[:, 1] * GCC_TO_MEVFM3, label=label)
@@ -257,6 +277,8 @@ class _CSS(EOS):
     def __post_init__(self) -> None:
         if not (np.isfinite(self.cs2) and 0 < self.cs2 <= 1.0):
             raise AcausalEOSError(f"constant sound speed requires 0 < cs2 <= 1, got {self.cs2} (post-audit F11)")
+        if not (np.isfinite(self.p_cap) and self.p_cap > self.p_t):
+            raise ValueError(f"p_cap = {self.p_cap} must be finite and above the transition pressure {self.p_t}")
         self.k = 1 + 1 / self.cs2
         self.h_max = self.h_t + np.log((self.a + self.k * self.p_cap) / (self.a + self.k * self.p_t)) / self.k
         self.p_max = self.p_cap
@@ -285,6 +307,7 @@ class _CSS(EOS):
 def SelfBound(b14_mev: float, cs2: float = 1 / 3, p_cap: float = 4000.0) -> EOS:
     """Self-bound matter eps = 4B + P/cs2 (bag-like); surface energy density 4B."""
     from nsunits import HBARC_MEV_FM
+    b14_mev = _positive("b14_mev (B^(1/4) in MeV)", b14_mev)
     e0 = 4 * b14_mev**4 / HBARC_MEV_FM**3
     s = _CSS(a=e0, cs2=cs2, p_t=0.0, h_t=0.0, p_cap=p_cap, label=f"self-bound B^1/4={b14_mev} MeV")
     s.surface_eps = e0
@@ -303,6 +326,7 @@ class Incompressible(EOS):
     acausal_benchmark: bool = True   # c_s = infinity: an analytic benchmark only, never a physical EOS
 
     def __post_init__(self) -> None:
+        self.e0, self.p_cap = _positive("e0", self.e0), _positive("p_cap", self.p_cap)
         self.surface_eps = self.e0
         self.h_max = float(np.log(1 + self.p_cap / self.e0))
         self.p_max = self.p_cap
@@ -550,13 +574,20 @@ def read_compose_cold(nb_path: str | Path, thermo_path: str | Path) -> tuple[np.
     eos.nb: line 1 = first and last index, then one n_B per line [fm^-3].
     eos.thermo: line 1 = m_n m_p [MeV] lepton-flag; rows = i_T i_nb i_Yq p/n_B s/n_B mu_b/m_n-1 mu_q/m_n mu_l/m_n
     f/(n_B m_n)-1 e/(n_B m_n)-1 [N_add ...]. Returns (n [fm^-3], P [MeV fm^-3], eps [MeV fm^-3]).
+    A table with several temperatures or charge fractions, repeated densities or an index outside eos.nb is refused:
+    select one cold slice first.
     """
-    nb_lines = Path(nb_path).read_text().split()
+    nb_lines = Path(nb_path).read_text(encoding="utf-8").split()
     nb = np.array([float(x) for x in nb_lines[2:]])
-    lines = Path(thermo_path).read_text().splitlines()
+    lines = Path(thermo_path).read_text(encoding="utf-8").splitlines()
     m_n = float(lines[0].split()[0])
     rows = np.array([[float(x) for x in ln.split()[:10]] for ln in lines[1:] if ln.strip()])
+    for col, what in ((0, "temperature"), (2, "charge-fraction")):
+        if len(np.unique(rows[:, col])) != 1:
+            raise ValueError(f"table has {len(np.unique(rows[:, col]))} {what} indices; one cold slice is required")
     idx = rows[:, 1].astype(int) - int(nb_lines[0])
+    if idx.min() < 0 or idx.max() >= len(nb) or len(np.unique(idx)) != len(idx):
+        raise ValueError("density indices in eos.thermo must be unique and lie inside eos.nb")
     n = nb[idx]
     p = rows[:, 3] * n
     e = (rows[:, 9] + 1.0) * n * m_n
@@ -564,5 +595,5 @@ def read_compose_cold(nb_path: str | Path, thermo_path: str | Path) -> tuple[np.
     return n[order], p[order], e[order]
 
 # Curated distribution API; generated without modifying kernels.
-__all__ = ['AcausalEOSError', 'UnavailableMicrophysicsError', 'EOS', 'TabulatedEOS', 'PhaseChain', 'from_table', 'SelfBound', 'Incompressible', 'Composite', 'hybrid_css', 'piecewise_polytrope', 'consistency_report', 'read_compose_cold']
-__api_stability__ = {'AcausalEOSError': 'provisional', 'UnavailableMicrophysicsError': 'provisional', 'EOS': 'provisional', 'TabulatedEOS': 'provisional', 'PhaseChain': 'provisional', 'from_table': 'provisional', 'SelfBound': 'provisional', 'Incompressible': 'experimental', 'Composite': 'provisional', 'hybrid_css': 'provisional', 'piecewise_polytrope': 'provisional', 'consistency_report': 'provisional', 'read_compose_cold': 'provisional'}
+__all__ = ['AcausalEOSError', 'UnavailableMicrophysicsError', 'MissingCrustWarning', 'EOS', 'TabulatedEOS', 'PhaseChain', 'from_table', 'SelfBound', 'Incompressible', 'Composite', 'hybrid_css', 'piecewise_polytrope', 'consistency_report', 'read_compose_cold']
+__api_stability__ = {'AcausalEOSError': 'provisional', 'UnavailableMicrophysicsError': 'provisional', 'MissingCrustWarning': 'provisional', 'EOS': 'provisional', 'TabulatedEOS': 'provisional', 'PhaseChain': 'provisional', 'from_table': 'provisional', 'SelfBound': 'provisional', 'Incompressible': 'experimental', 'Composite': 'provisional', 'hybrid_css': 'provisional', 'piecewise_polytrope': 'provisional', 'consistency_report': 'provisional', 'read_compose_cold': 'provisional'}

@@ -13,7 +13,7 @@ from .guard import _SUP, _UNS, DepthErrorModel
 from .kde import GridKDE2D
 
 # v0.2 depth thresholds (2026-10-31). Their cited calibration test (tests/test_guard.py::test_nicer_depth_calibration)
-# is not in the tree; a pointwise recalibration (nslike/validation/depth_calibration.py, 2026-11-01) finds relative
+# is not in the tree; a pointwise recalibration (2026-11-01; its script is not in this package) finds relative
 # errors of 0.12-0.18 nats at depth -1.5..-3 for n_eff 2e5 (larger at smaller n or bandwidth x2). v0.3 integrates
 # with that pointwise model (``node_info``); these constants remain only for the legacy curve-level ``depth``.
 DEPTH_VALID = -2.0

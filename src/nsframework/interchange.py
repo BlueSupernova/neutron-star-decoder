@@ -14,7 +14,7 @@ def validate(record: dict[str, Any]) -> None:
         if exc.name != 'jsonschema':
             raise
         raise ImportError("JSON interchange requires jsonschema; install the 'test' or 'visualization' extra") from exc
-    schema=json.loads((Path(__file__).parent/'assets'/'cold-table.schema.json').read_text())
+    schema=json.loads((Path(__file__).parent/'assets'/'cold-table.schema.json').read_text(encoding='utf-8'))
     jsonschema.validate(record,schema)
     def finite_metadata(value):
         if isinstance(value, dict):
@@ -65,7 +65,7 @@ def read(path: str | Path) -> dict[str, Any]:
                 raise ValueError(f'duplicate JSON key {key!r}')
             result[key] = value
         return result
-    record=json.loads(Path(path).read_text(),parse_constant=reject_constant,
+    record=json.loads(Path(path).read_text(encoding="utf-8"),parse_constant=reject_constant,
                       object_pairs_hook=unique_object);validate(record);return record
 
 

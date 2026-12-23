@@ -85,7 +85,7 @@ class GridKDE2D:
         divided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,
         log-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).
         Returned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,
-        checked on synthetic shapes in nslike/validation/depth_calibration.py, not a theorem for real posteriors.
+        checked on synthetic shapes (2026-11-01; that script is not in this package), not a theorem for real posteriors.
         """
         from scipy.spatial import cKDTree
         from scipy.stats import chi2 as _chi2

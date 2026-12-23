@@ -20,7 +20,11 @@ from scipy.stats import chi2 as chi2_dist, genpareto, norm
 
 
 def kish_ess(weights: np.ndarray) -> float:
+    """Kish effective sample size (sum w)^2 / sum w^2 of non-negative weights (not log weights)."""
     w = np.asarray(weights, float)
+    if w.size == 0 or not np.isfinite(w).all() or np.any(w < 0) or not np.any(w > 0):
+        raise ValueError("weights must be non-empty, finite and non-negative, with at least one positive")
+    w = w / w.max()
     return float(w.sum() ** 2 / np.sum(w * w))
 
 
@@ -240,6 +244,9 @@ def sobol_indices(f, bounds: np.ndarray, n: int = 20000, seed: int = 0) -> dict[
 
 def sbc_uniformity(ranks: np.ndarray, n_post: int, n_bins: int = 20) -> float:
     """p-value of a chi-square test that SBC ranks (0..n_post) are uniform."""
+    ranks = np.asarray(ranks)
+    if ranks.size == 0 or not np.all((ranks >= 0) & (ranks <= n_post)):
+        raise ValueError(f"ranks must be non-empty and lie in 0..{n_post}")
     counts, _ = np.histogram(ranks, bins=n_bins, range=(-0.5, n_post + 0.5))
     expected = len(ranks) / n_bins
     stat = float(np.sum((counts - expected) ** 2 / expected))
@@ -299,6 +306,8 @@ class FlatMassPopulation:
 
     def logpdf(self, m: np.ndarray, m_max: float) -> np.ndarray:
         m = np.asarray(m, float)
+        if not m_max > self.m_lo:          # empty support: no mass is allowed
+            return np.full(m.shape, -np.inf)
         return np.where((m >= self.m_lo) & (m <= m_max), -np.log(m_max - self.m_lo), -np.inf)
 
 
@@ -318,6 +327,8 @@ class TwoGaussianMassPopulation:
         pdf = self.w * norm.pdf(m, self.mu1, self.s1) + (1 - self.w) * norm.pdf(m, self.mu2, self.s2)
         cdf = lambda x: self.w * norm.cdf(x, self.mu1, self.s1) + (1 - self.w) * norm.cdf(x, self.mu2, self.s2)
         z = cdf(m_max) - cdf(self.m_lo)
+        if not (m_max > self.m_lo and z > 0):          # empty support: no mass is allowed
+            return np.full(m.shape, -np.inf)
         with np.errstate(divide="ignore"):
             return np.where((m >= self.m_lo) & (m <= m_max), np.log(pdf / z), -np.inf)
 

@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased
+
+Fixed:
+
+- **Security:** NSLang model text could run Python code. Expressions are now limited to
+  arithmetic on declared names. Do not compile untrusted models with earlier copies.
+- **Wrong results:** `fundamental_mode` could return the first overtone of a strongly
+  unstable star and so report it as stable (for example the B^(1/4) = 145 MeV bag star at
+  P_c = 700 MeV fm^-3). The search now starts at a proven lower bound and the result is
+  checked to be the lowest mode. Results for stars it already handled are unchanged, except
+  that `n_nodes`, which was affected by rounding at the surface, is now 0.
+- `sequence` dropped failed stars silently, and `stable_branches` could then join two
+  branches across the gap. Failures are now listed in `.failures` and announced.
+- `DiagnosticEOS` could not be pickled or copied.
+- `read_compose_cold` mixed the rows of tables with several temperatures or charge
+  fractions; it now refuses them.
+- Out-of-range input is refused: bag constants and densities that are not positive numbers,
+  reversed pressure ranges in `scan`, negative or empty weights in `kish_ess`, ranks outside
+  0..n_post in `sbc_uniformity`. Mass populations with no allowed mass return -inf.
+- Text files are read as UTF-8 on every platform.
+- Eleven wrong entries in `api.json`/`API.md`.
+- CI could not build the package, because it assumed setuptools was already installed.
+
+Added:
+
+- `MissingCrustWarning` for tables without crust rows, and `StarSequence`.
+- Physics tests against an independent solver, closed forms and published values, and
+  `tests/mutants.py`, a list of deliberate errors that the tests must catch.
+- Contribution guidelines, and a plainer README.
+- `scripts/release_files.py`, which rebuilds the generated files. Their hashes are checked
+  for version tags, not in the ordinary test suite. CI also covers Windows and macOS.
+
 ## 0.1.0a0 — initial alpha, prepared for publication
 
 Preserves the previously agreed alpha version and modular import architecture.

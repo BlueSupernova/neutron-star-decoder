@@ -5,11 +5,10 @@ structure, tidal deformability, slow rotation, profiles and branch searches.
 Experimental modules support posterior-based likelihood reconstruction, inference
 diagnostics, laboratory constraints and JSON table interchange.
 
-**Alpha 0.1.0a0** (Git tag `v0.1.0-alpha`, preserving the prepared alpha version).
+**Alpha 0.1.0a0**, with the later fixes listed as unreleased in [CHANGELOG.md](CHANGELOG.md).
 Initial target: Linux x86-64, CPython 3.11–3.13. BSD-3-Clause; copyright Eric Meier.
-This is release software from the **Neutron Stars Decoded** research program.
-Its planned research website is https://neutronstarsdecoded.com; deployment is
-not confirmed by this release. The library does not establish the composition of
+It is part of the **Neutron Stars Decoded** research program (website:
+https://neutronstarsdecoded.com). The library does not establish the composition of
 any observed neutron star. See [capabilities](docs/CAPABILITIES.md),
 [scientific limits](SCIENCE.md) and [disclaimers](DISCLAIMER.md).
 
@@ -22,9 +21,11 @@ passing software tests do not establish scientific validity. See
 
 ## Installation and reproducible examples
 
-From this standalone source directory:
+Install from source; the package is not on PyPI.
 
 ```sh
+git clone https://github.com/BlueSupernova/neutron-star-decoder.git
+cd neutron-star-decoder
 python -m pip install .
 python examples/cold_star.py
 python examples/experimental_constraints.py
@@ -38,9 +39,6 @@ and `python -m pytest -q` use only this directory. Tests use synthetic inputs;
 no external dataset download is part of the default suite. Optional extras:
 `interchange` (jsonschema), `inference` (dynesty), `observations` (h5py for GW files),
 `build` (build/twine). Basic imports and the examples need no optional engine.
-Do not coinstall with the research development distribution: both own the same
-import namespaces. No Julia or Lean is required. No PyPI publication
-is part of this release; installation is from source or supplied artifacts.
 
 ```python
 from nseos import SelfBound
@@ -66,14 +64,20 @@ stability are separate. Typing is partial and floats do not carry checked units.
 | nslike | KDE/prior division, NICER/GW marginals, overlap/cache guards | Experimental, no accuracy certificate |
 | nsinfer | Importance weights, evidence guards, GP, sensitivity/SBC, populations | Experimental; references remain caller supplied |
 | nslab | Gaussian/band constraints, hypernuclear covariance | Experimental; no microscopic mapping supplied |
-| nslang | Typed model compiler, reaction conservation/rank/observability bookkeeping | Experimental prototype; trusted model text only, no rates/thresholds |
+| nslang | Typed model compiler, reaction conservation/rank/observability bookkeeping | Experimental prototype; arithmetic-only model text, no rates/thresholds |
 | nsframework.interchange | Versioned single-phase JSON, sampled thermodynamic screens | Experimental; optional jsonschema |
 
 Dataset URLs and retrieval instructions are in [docs/DATA.md](docs/DATA.md).
-No observations, EOS tables, papers, figures, agent transcripts or Git history
-are distributed. Full cooling/reaction networks, nuclear microphysics, QFT, GPU
-experiments, visualization and the observational atlas remain outside this alpha;
-see the capability inventory for the exact boundary.
+
+### What is not included
+
+- **Data:** the package has no telescope or gravitational-wave data and no published EOS
+  tables. You get those separately; [docs/DATA.md](docs/DATA.md) explains how.
+- **Physics:** there are no neutron-star cooling models, reaction rates, nuclear
+  interaction models or quantum field theory calculations.
+- **Plotting:** results are plain numbers and arrays, for use with any plotting library.
+
+[docs/CAPABILITIES.md](docs/CAPABILITIES.md) has the full list.
 
 ## Units, inputs and outputs
 
@@ -81,7 +85,10 @@ All EOS pressure P and energy density epsilon: MeV fm^-3; baryon density n: fm^-
 enthalpy h = integral dP/(epsilon+P) and sound speed squared in units of c^2:
 dimensionless. `SelfBound` takes B^(1/4) in MeV, not B in MeV fm^-3.
 Tabulated constructors take equal-length one-dimensional n, P, epsilon arrays;
-`read_compose_cold` returns that tuple from caller-owned files. The Haensel reader
+`read_compose_cold` returns that tuple from caller-owned files and refuses a table
+with more than one temperature or charge fraction. A table whose first row is above
+0.01 fm^-3 has no crust: a generic polytrope then replaces it, which can add
+kilometers to the radius, and a MissingCrustWarning is issued. The Haensel reader
 converts its documented cgs input columns. Read piecewise-polytrope logp1 is
 log10(P1 / dyn cm^-2); g1,g2,g3 are dimensionless adiabatic indices. Hybrid n_t is
 fm^-3, jump is Delta epsilon/epsilon_t, cs2 is dimensionless, p_cap is MeV fm^-3.
@@ -94,8 +101,11 @@ be unavailable for models lacking chemical normalization; don't invent it.
 Structure pc/pressure grids are MeV fm^-3. Star.pc, mass, radius, inertia and
 layer_inertia use MeV fm^-3, solar masses, km, g cm^2 and g cm^2 respectively;
 compactness, k2, Lambda and inertia_bar are dimensionless. Layer boundaries are h;
-optional weights accept n in fm^-3 and return dimensionless factors. Sequence
-returns list[Star]; stable_branches returns list[list[Star]]; scan returns a
+optional weights accept n in fm^-3 and return dimensionless factors. `sequence`
+returns a StarSequence: a list of Star whose `.failures` lists each central pressure
+that could not be solved, with the reason; it also issues a RuntimeWarning.
+stable_branches returns list[list[Star]], needs increasing central pressure and never
+joins a branch across a failed star; scan returns a
 StellarSequence including completeness diagnostics. max_mass and star_of_mass
 return Star (mass target in solar masses); branch selection must be explicit
 when ambiguous. i_love_fit takes dimensionless Lambda and returns dimensionless Ibar.
@@ -106,7 +116,9 @@ Layered profiles preserve one-sided phase interfaces. Smooth profiles reject dis
 RadialResult omega2_km is km^-2, freq_hz is Hz (NaN for unstable omega^2<0),
 xi_surface is dimensionless and n_nodes is a count. `fundamental_mode` uses the
 equilibrium barotropic adiabatic index with rapid/slow conversion assumptions;
-its search bracket s is geometrized km^-2, not Hz.
+its search bracket s is geometrized km^-2, not Hz. The search starts at a proven lower
+bound on the spectrum, and the result is checked to be the lowest mode, for which
+n_nodes is 0.
 
 nsunits constants carry cgs units unless their name specifies MeV/fm/km; conversion
 functions map their named units and return floats. nscheck symbolic functions use
@@ -157,10 +169,15 @@ the program cannot verify the truth of a caller's declared reference or prior.
 Keep solver, interpolation, physical model, observational and selection errors separate.
 See [VERIFICATION.md](VERIFICATION.md) for executed versus skipped checks.
 
+## Contributing
+
+Bug reports, corrections and new features are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for how to report a problem, propose a change and run the tests.
+
 ## Citation and attribution
 
 Cite Eric Meier, *Neutron Star Decoder*, version 0.1.0a0, using CITATION.cff.
-A public repository URL and DOI will be added when assigned; none is fabricated.
+The repository is https://github.com/BlueSupernova/neutron-star-decoder.
 Also cite the original scientific methods and datasets used in an analysis;
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the release's sources.
-[Publication instructions](docs/PUBLICATION.md) describe future GitHub publication.
+[Release steps](docs/PUBLICATION.md) are for maintainers.

@@ -41,11 +41,14 @@ n_independent=1 treats a published correlated envelope as one constraint.
 nsinfer generic coordinates carry caller-defined units; importance weights and
 SBC ranks are dimensionless. Sampler error is not an inner-likelihood error bound.
 The depth-model metadata uses Python JSON's Infinity convention for unbounded
-synthetic diagnostic bins; it is not a cold-table interchange record. Interchange
+synthetic diagnostic bins. The script that produced that file is not in this package.
+The file is not a cold-table interchange record. Interchange
 accepts only its strict finite, versioned schema with explicit units/provenance.
 
-NSLang's model text must be trusted like Python/SymPy expressions; its parser is
-not an isolation boundary. Dimension checks and exact reaction conservation/ranks
+NSLang expressions may contain only numbers, declared names, + - * / ** and the
+listed functions; anything else is refused before SymPy sees it. That keeps model text
+from running code. It is not a limit on computing time: SymPy can be slow on a long
+expression, so run untrusted models under a time limit. Dimension checks and exact reaction conservation/ranks
 do not establish a physically sensible energy, kinetic rates or time evolution.
 The solver lacks species-threshold handling and requires a starting guess. Its
 reaction lists cite standard literature but were not re-verified against the

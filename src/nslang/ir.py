@@ -27,7 +27,9 @@ reaction), equivalently mu in the row space of the conserved-charge matrix; equi
 """
 from __future__ import annotations
 
+import ast
 import keyword
+import math
 import re
 from dataclasses import dataclass, field
 
@@ -39,7 +41,7 @@ from .units import (DENSITY, ENERGY, ENERGY_DENSITY, HBARC, HBARC_MEV_FM, Dim, D
                    parse_dim)
 
 SUPPORTED_ASSERTS = {"complete"}
-SYMBOL_RE = re.compile(r"(?<![0-9.])[A-Za-z_][A-Za-z0-9_]*")   # not the 'e' of a literal such as 1e-3
+MAX_EXPR_CHARS = 10_000
 FUNCTIONS = {"sqrt": sp.sqrt, "exp": sp.exp, "log": sp.log, "asinh": sp.asinh, "Max": sp.Max, "Min": sp.Min}
 RESERVED = {"hbarc", "pi", *FUNCTIONS, "E", "I", "oo", "zoo", "nan", "true", "false"}
 
@@ -231,13 +233,64 @@ def compile_model(text: str) -> TypedModel:
     return model
 
 
+_BINARY = {ast.Add: lambda a, b: a + b, ast.Sub: lambda a, b: a - b, ast.Mult: lambda a, b: a * b,
+           ast.Div: lambda a, b: a / b, ast.Pow: lambda a, b: a**b}
+_UNARY = {ast.UAdd: lambda a: a, ast.USub: lambda a: -a}
+
+
+def _check_arithmetic(node: ast.AST, names: dict, where: str) -> float | None:
+    """Accept only numbers, declared names, + - * / **, and calls to FUNCTIONS; refuse every other Python construct.
+
+    sympy's parser evaluates its input as Python, so this check is what keeps model text from being code: attribute
+    access, indexing, strings, keywords, lambdas and comprehensions never reach it. Returns the value of a purely
+    numerical subexpression (None if it contains a name), so that a literal such as 9**9**9 is refused instead of being
+    expanded to billions of digits."""
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+        value = float(node.value)
+    elif isinstance(node, ast.Name):
+        if node.id in FUNCTIONS:
+            raise NSLangError(f"{where}: function '{node.id}' needs an argument list")
+        if node.id not in names:
+            raise NSLangError(f"{where}: undeclared symbol '{node.id}'")
+        return None
+    elif isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
+        a, b = _check_arithmetic(node.left, names, where), _check_arithmetic(node.right, names, where)
+        if isinstance(node.op, ast.Pow) and b is not None and abs(b) > 100:
+            raise NSLangError(f"{where}: exponent {b:g} is out of range (|exponent| <= 100)")
+        if a is None or b is None:
+            return None
+        value = _BINARY[type(node.op)](a, b)
+    elif isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
+        a = _check_arithmetic(node.operand, names, where)
+        if a is None:
+            return None
+        value = _UNARY[type(node.op)](a)
+    elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords and node.args:
+        if node.func.id not in FUNCTIONS:
+            raise NSLangError(f"{where}: '{node.func.id}' is not a function (available: {sorted(FUNCTIONS)})")
+        for a in node.args:
+            _check_arithmetic(a, names, where)
+        return None
+    else:
+        raise NSLangError(f"{where}: '{type(node).__name__}' is not allowed; expressions may use only numbers, declared "
+                          f"names, + - * / ** and {sorted(FUNCTIONS)}")
+    if isinstance(value, complex) or not math.isfinite(value):
+        raise NSLangError(f"{where}: a numerical constant is not a finite real number")
+    return value
+
+
 def _parse_typed(src: str, ctx: dict, where: str) -> tuple[sp.Expr, Dim]:
     """Parse src twice: unevaluated (typed first, rule T-Raw) and evaluated (typed again, then returned)."""
     local = {str(k): k for k in ctx}
     local.update({"pi": sp.pi, **FUNCTIONS})
-    for tok in SYMBOL_RE.findall(src):
-        if tok not in local:
-            raise NSLangError(f"{where}: undeclared symbol '{tok}'")
+    if len(src) > MAX_EXPR_CHARS:
+        raise NSLangError(f"{where[:80]}...: expression is longer than {MAX_EXPR_CHARS} characters")
+    try:
+        _check_arithmetic(ast.parse(src.strip(), mode="eval").body, local, where)
+    except (SyntaxError, ValueError, RecursionError, MemoryError, ZeroDivisionError, OverflowError) as exc:
+        if isinstance(exc, NSLangError):
+            raise
+        raise NSLangError(f"{where}: cannot parse expression ({exc})") from exc
     try:
         raw = sp.parse_expr(src, local_dict=dict(local), evaluate=False)
         expr = sp.sympify(src, locals=dict(local))

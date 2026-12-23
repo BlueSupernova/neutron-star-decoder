@@ -970,6 +970,29 @@
       "exceptions": "ValueError/AcausalEOSError for invalid stellar input; RuntimeError on integration/census failure; I/O errors for files; unavailable composition raises explicitly. See class methods.",
       "verification_status": "Bounded numerical checks; experimental radial near-critical limitation; no physical calibration or inference acceptance."
     },
+    "nseos.MissingCrustWarning": {
+      "kind": "class",
+      "documentation": "A table starts above crust densities, so its outer layers come from a generic extension, not from the table.",
+      "members": {},
+      "source": "src/nseos/__init__.py",
+      "tier": "provisional",
+      "owner": "nseos.MissingCrustWarning",
+      "units_contract": "nseos",
+      "domain_errors": "README.md: domains and errors",
+      "module": "nseos",
+      "stability": "PROVISIONAL",
+      "dependencies": [
+        "numpy",
+        "scipy",
+        "sympy",
+        "mpmath",
+        "PyYAML"
+      ],
+      "assumptions": "Cold barotropic EOS; spherical TOV background; slow rotation for I. Diagnostics never establish physical validation.",
+      "valid_domain": "README.md: Domains and errors; model-supported finite pressure/enthalpy interval; class/method documentation below.",
+      "exceptions": "ValueError/AcausalEOSError for invalid stellar input; RuntimeError on integration/census failure; I/O errors for files; unavailable composition raises explicitly. See class methods.",
+      "verification_status": "Bounded numerical checks; experimental radial near-critical limitation; no physical calibration or inference acceptance."
+    },
     "nseos.EOS": {
       "kind": "class",
       "documentation": "Interface. Subclasses implement _eval(h) -> (p, eps, deps_dp) on h in [0, h_max].\n\nv0.3 attributes: ``registry_id`` / ``registry_base`` (set only when the model identity is established, e.g. by\nfile hash or by ``registered_eos``), ``p_causal_max`` (largest pressure up to which c_s^2 <= 1; structure solvers\nrefuse central pressures above it). ``acausal_benchmark`` is legacy descriptive metadata and does not authorize\na bypass. Structure accepts the exact Incompressible class or an explicit DiagnosticEOS wrapper, recording the\ndiagnostic reason on the result. Neither establishes physical validity.",
@@ -1060,7 +1083,7 @@
     },
     "nseos.TabulatedEOS": {
       "kind": "class",
-      "documentation": "Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates\ndP/dh = eps + P at the 0.3% level \u2014 a documented failure). Below the first row a Gamma = 4/3 extension\nmatched in P and eps continues to P = 0.",
+      "documentation": "Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates\ndP/dh = eps + P at the 0.3% level \u2014 a documented failure). Below the first row a Gamma = 4/3 extension\nmatched in P and eps continues to P = 0. If the first row is above ``CRUST_ROW_FM3`` that extension replaces the\nwhole crust and can add kilometers to the radius, so a MissingCrustWarning is issued.",
       "members": {
         "n": {
           "kind": "field",
@@ -1461,7 +1484,7 @@
     },
     "nseos.read_compose_cold": {
       "kind": "function",
-      "documentation": "Minimal CompOSE reader for a cold, beta-equilibrated (one T, one Y_q) table.\n\neos.nb: line 1 = first and last index, then one n_B per line [fm^-3].\neos.thermo: line 1 = m_n m_p [MeV] lepton-flag; rows = i_T i_nb i_Yq p/n_B s/n_B mu_b/m_n-1 mu_q/m_n mu_l/m_n\nf/(n_B m_n)-1 e/(n_B m_n)-1 [N_add ...]. Returns (n [fm^-3], P [MeV fm^-3], eps [MeV fm^-3]).",
+      "documentation": "Minimal CompOSE reader for a cold, beta-equilibrated (one T, one Y_q) table.\n\neos.nb: line 1 = first and last index, then one n_B per line [fm^-3].\neos.thermo: line 1 = m_n m_p [MeV] lepton-flag; rows = i_T i_nb i_Yq p/n_B s/n_B mu_b/m_n-1 mu_q/m_n mu_l/m_n\nf/(n_B m_n)-1 e/(n_B m_n)-1 [N_add ...]. Returns (n [fm^-3], P [MeV fm^-3], eps [MeV fm^-3]).\nA table with several temperatures or charge fractions, repeated densities or an index outside eos.nb is refused:\nselect one cold slice first.",
       "inputs": "nb_path: str | Path, thermo_path: str | Path",
       "output": "tuple[np.ndarray, np.ndarray, np.ndarray]",
       "source": "src/nseos/__init__.py",
@@ -1640,7 +1663,7 @@
     },
     "nseos.models.TabulatedEOS": {
       "kind": "class",
-      "documentation": "Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates\ndP/dh = eps + P at the 0.3% level \u2014 a documented failure). Below the first row a Gamma = 4/3 extension\nmatched in P and eps continues to P = 0.",
+      "documentation": "Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates\ndP/dh = eps + P at the 0.3% level \u2014 a documented failure). Below the first row a Gamma = 4/3 extension\nmatched in P and eps continues to P = 0. If the first row is above ``CRUST_ROW_FM3`` that extension replaces the\nwhole crust and can add kilometers to the radius, so a MissingCrustWarning is issued.",
       "members": {
         "n": {
           "kind": "field",
@@ -1837,7 +1860,7 @@
     },
     "nseos.interpolation.TabulatedEOS": {
       "kind": "class",
-      "documentation": "Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates\ndP/dh = eps + P at the 0.3% level \u2014 a documented failure). Below the first row a Gamma = 4/3 extension\nmatched in P and eps continues to P = 0.",
+      "documentation": "Monotone table (n, P, eps); h integrated on a refined PCHIP interpolant (coarse-node quadrature violates\ndP/dh = eps + P at the 0.3% level \u2014 a documented failure). Below the first row a Gamma = 4/3 extension\nmatched in P and eps continues to P = 0. If the first row is above ``CRUST_ROW_FM3`` that extension replaces the\nwhole crust and can add kilometers to the radius, so a MissingCrustWarning is issued.",
       "members": {
         "n": {
           "kind": "field",
@@ -1931,7 +1954,7 @@
     },
     "nseos.interpolation.read_compose_cold": {
       "kind": "function",
-      "documentation": "Minimal CompOSE reader for a cold, beta-equilibrated (one T, one Y_q) table.\n\neos.nb: line 1 = first and last index, then one n_B per line [fm^-3].\neos.thermo: line 1 = m_n m_p [MeV] lepton-flag; rows = i_T i_nb i_Yq p/n_B s/n_B mu_b/m_n-1 mu_q/m_n mu_l/m_n\nf/(n_B m_n)-1 e/(n_B m_n)-1 [N_add ...]. Returns (n [fm^-3], P [MeV fm^-3], eps [MeV fm^-3]).",
+      "documentation": "Minimal CompOSE reader for a cold, beta-equilibrated (one T, one Y_q) table.\n\neos.nb: line 1 = first and last index, then one n_B per line [fm^-3].\neos.thermo: line 1 = m_n m_p [MeV] lepton-flag; rows = i_T i_nb i_Yq p/n_B s/n_B mu_b/m_n-1 mu_q/m_n mu_l/m_n\nf/(n_B m_n)-1 e/(n_B m_n)-1 [N_add ...]. Returns (n [fm^-3], P [MeV fm^-3], eps [MeV fm^-3]).\nA table with several temperatures or charge fractions, repeated densities or an index outside eos.nb is refused:\nselect one cold slice first.",
       "inputs": "nb_path: str | Path, thermo_path: str | Path",
       "output": "tuple[np.ndarray, np.ndarray, np.ndarray]",
       "source": "src/nseos/interpolation.py",
@@ -2262,11 +2285,41 @@
       "exceptions": "ValueError/AcausalEOSError for invalid stellar input; RuntimeError on integration/census failure; I/O errors for files; unavailable composition raises explicitly. See class methods.",
       "verification_status": "Bounded numerical checks; experimental radial near-critical limitation; no physical calibration or inference acceptance."
     },
+    "nsstruct.StarSequence": {
+      "kind": "class",
+      "documentation": "Solved stars in the order requested, plus ``failures``: (central pressure, reason) for each star that did not\nsolve. Slicing or copying to a plain list drops ``failures``.",
+      "members": {
+        "__init__": {
+          "kind": "function",
+          "documentation": "See package unit/domain contract in README.md.",
+          "inputs": "self, stars=(), failures=()",
+          "output": "unannotated; see documentation and unit contract"
+        }
+      },
+      "source": "src/nsstruct/__init__.py",
+      "tier": "provisional",
+      "owner": "nsstruct.StarSequence",
+      "units_contract": "nsstruct",
+      "domain_errors": "README.md: domains and errors",
+      "module": "nsstruct",
+      "stability": "PROVISIONAL",
+      "dependencies": [
+        "numpy",
+        "scipy",
+        "sympy",
+        "mpmath",
+        "PyYAML"
+      ],
+      "assumptions": "Cold barotropic EOS; spherical TOV background; slow rotation for I. Diagnostics never establish physical validation.",
+      "valid_domain": "README.md: Domains and errors; model-supported finite pressure/enthalpy interval; class/method documentation below.",
+      "exceptions": "ValueError/AcausalEOSError for invalid stellar input; RuntimeError on integration/census failure; I/O errors for files; unavailable composition raises explicitly. See class methods.",
+      "verification_status": "Bounded numerical checks; experimental radial near-critical limitation; no physical calibration or inference acceptance."
+    },
     "nsstruct.sequence": {
       "kind": "function",
-      "documentation": "See package unit/domain contract in README.md.",
+      "documentation": "Solve one star per central pressure. Failed stars are left out, listed in ``.failures`` and announced with a\nRuntimeWarning. For a branch search with refinement and a completeness status, use ``nsstruct.branches.scan``.",
       "inputs": "eos, pcs: Sequence[float], **kw",
-      "output": "list[Star]",
+      "output": "StarSequence",
       "source": "src/nsstruct/__init__.py",
       "tier": "provisional",
       "owner": "nsstruct.sequence",
@@ -2288,7 +2341,7 @@
     },
     "nsstruct.stable_branches": {
       "kind": "function",
-      "documentation": "Segments with dM/dPc > 0 (static stability criterion for barotropic, rapid conversion).",
+      "documentation": "Segments with dM/dPc > 0 (static stability criterion for barotropic, rapid conversion).\n\nStars must be in order of increasing central pressure. A branch is never continued across a central pressure listed\nin ``stars.failures``. A plain list has no failure record, so gaps in it cannot be detected.",
       "inputs": "stars: list[Star]",
       "output": "list[list[Star]]",
       "source": "src/nsstruct/__init__.py",
@@ -2655,9 +2708,9 @@
     },
     "nsstruct.tov.sequence": {
       "kind": "function",
-      "documentation": "See package unit/domain contract in README.md.",
+      "documentation": "Solve one star per central pressure. Failed stars are left out, listed in ``.failures`` and announced with a\nRuntimeWarning. For a branch search with refinement and a completeness status, use ``nsstruct.branches.scan``.",
       "inputs": "eos, pcs: Sequence[float], **kw",
-      "output": "list[Star]",
+      "output": "StarSequence",
       "source": "src/nsstruct/tov.py",
       "tier": "provisional",
       "owner": "nsstruct.sequence",
@@ -3319,8 +3372,8 @@
     },
     "nsstruct.radial.fundamental_mode": {
       "kind": "function",
-      "documentation": "Lowest radial mode: first sign change of the surface Delta P in s = omega^2/(1 - 2M/R) [km^-2] on\n[s_lo, s_hi], refined by repeated vectorized subdivision to ~1e-12 of the bracket.",
-      "inputs": "eos, pc: float, conversion: str='rapid', s_lo: float=-0.004, s_hi: float=0.04, n_grid: int=200, n_steps: int=3000, h_surf_frac: float=1e-08",
+      "documentation": "Lowest radial mode: first sign change of the surface Delta P in s = omega^2/(1 - 2M/R) [km^-2], refined by\nrepeated vectorized subdivision to ~1e-12 of the bracket.\n\nBy default the search starts at ``lowest_mode_bound``, below which no mode exists. A caller's ``s_lo`` is used as\ngiven. Either way the result is checked to be the lowest mode; if a lower one was skipped, an explicit ``s_lo``\nraises ValueError and the default search raises RuntimeError. omega^2 < 0 means the star is unstable.\n\nUntil 2026-12-23 the default was s_lo = -4e-3, widened only when *no* root was found. Strongly unstable stars have\ntheir fundamental mode below that, so the first overtone was returned as if the star were stable.",
+      "inputs": "eos, pc: float, conversion: str='rapid', s_lo: float | None=None, s_hi: float=0.04, n_grid: int=200, n_steps: int=3000, h_surf_frac: float=1e-08",
       "output": "RadialResult",
       "source": "src/nsstruct/radial.py",
       "tier": "experimental",
@@ -3343,7 +3396,7 @@
     },
     "nsframework.resources.tables": {
       "kind": "function",
-      "documentation": "Use NS_TOOLKIT_DATA, or the original checkout; wheels ship no tables.",
+      "documentation": "Require NS_TOOLKIT_DATA; no search of a private or installed checkout.",
       "inputs": "",
       "output": "Path",
       "source": "src/nsframework/resources.py",
@@ -3442,8 +3495,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.Dataset": {
       "kind": "class",
@@ -3546,8 +3599,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.Branch": {
       "kind": "class",
@@ -3580,8 +3633,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.MassPopulation": {
       "kind": "class",
@@ -3636,8 +3689,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.log_marginal": {
       "kind": "function",
@@ -3660,8 +3713,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.DoubleCountingError": {
       "kind": "class",
@@ -3683,8 +3736,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.JointLikelihood": {
       "kind": "class",
@@ -3729,8 +3782,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.GridKDE2D": {
       "kind": "class",
@@ -3780,7 +3833,7 @@
         },
         "log_density_envelope": {
           "kind": "function",
-          "documentation": "Upper bound on the true log density at points with few or no nearby samples (v0.3, assumption A-ENV).\n\nAround each point take the whitened disk of radius rho = max(h, distance to the nearest sample). Its\nposterior mass is below the Poisson upper limit (at confidence ``cl``) of the effective sample count inside,\ndivided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,\nlog-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).\nReturned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,\nchecked on synthetic shapes in nslike/validation/depth_calibration.py, not a theorem for real posteriors.",
+          "documentation": "Upper bound on the true log density at points with few or no nearby samples (v0.3, assumption A-ENV).\n\nAround each point take the whitened disk of radius rho = max(h, distance to the nearest sample). Its\nposterior mass is below the Poisson upper limit (at confidence ``cl``) of the effective sample count inside,\ndivided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,\nlog-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).\nReturned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,\nchecked on synthetic shapes (2026-11-01; that script is not in this package), not a theorem for real posteriors.",
           "inputs": "self, pts: np.ndarray, cl: float=0.999",
           "output": "np.ndarray"
         },
@@ -3807,8 +3860,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.MRLikelihood": {
       "kind": "class",
@@ -3895,8 +3948,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.datasets.Dataset": {
       "kind": "class",
@@ -3999,8 +4052,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.datasets.Measurement": {
       "kind": "class",
@@ -4043,15 +4096,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.datasets.REGISTRY": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslike/datasets.py",
       "tier": "experimental",
-      "owner": "nslike.REGISTRY",
+      "owner": "nslike.datasets.REGISTRY",
       "units_contract": "nslike",
       "domain_errors": "README.md: domains and errors",
       "module": "nslike.datasets",
@@ -4065,15 +4118,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.datasets.MEASUREMENTS": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslike/datasets.py",
       "tier": "experimental",
-      "owner": "nslike.MEASUREMENTS",
+      "owner": "nslike.datasets.MEASUREMENTS",
       "units_contract": "nslike",
       "domain_errors": "README.md: domains and errors",
       "module": "nslike.datasets",
@@ -4087,8 +4140,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.combine.DoubleCountingError": {
       "kind": "class",
@@ -4110,8 +4163,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.combine.sample_fingerprint": {
       "kind": "function",
@@ -4134,8 +4187,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.combine.relation": {
       "kind": "function",
@@ -4158,8 +4211,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.combine.check_independent": {
       "kind": "function",
@@ -4182,8 +4235,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.combine.JointLikelihood": {
       "kind": "class",
@@ -4228,8 +4281,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.guard.LikelihoodEval": {
       "kind": "class",
@@ -4314,12 +4367,12 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.guard.DepthErrorModel": {
       "kind": "class",
-      "documentation": "Asymmetric pointwise log-density error by depth bin, from ``nslike/data/depth_error_model.json``.\n\n``for_estimator(n_eff, bw_scale)`` picks the calibration at the largest calibrated n <= n_eff (errors shrink with\nn, so this is conservative) and the exact bandwidth scale; anything else raises UncalibratedEstimatorError.",
+      "documentation": "Asymmetric pointwise log-density error by depth bin, from ``nsframework/assets/depth_error_model.json``.\n\n``for_estimator(n_eff, bw_scale)`` picks the calibration at the largest calibrated n <= n_eff (errors shrink with\nn, so this is conservative) and the exact bandwidth scale; anything else raises UncalibratedEstimatorError.",
       "members": {
         "bins": {
           "kind": "field",
@@ -4401,8 +4454,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.guard.TailLikelihoodError": {
       "kind": "class",
@@ -4424,8 +4477,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.guard.UncalibratedEstimatorError": {
       "kind": "class",
@@ -4447,8 +4500,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.guard.integrate": {
       "kind": "function",
@@ -4471,8 +4524,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.guard.classify": {
       "kind": "function",
@@ -4495,8 +4548,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.guard.worst_certification": {
       "kind": "function",
@@ -4519,8 +4572,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.kde.GridKDE2D": {
       "kind": "class",
@@ -4570,7 +4623,7 @@
         },
         "log_density_envelope": {
           "kind": "function",
-          "documentation": "Upper bound on the true log density at points with few or no nearby samples (v0.3, assumption A-ENV).\n\nAround each point take the whitened disk of radius rho = max(h, distance to the nearest sample). Its\nposterior mass is below the Poisson upper limit (at confidence ``cl``) of the effective sample count inside,\ndivided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,\nlog-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).\nReturned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,\nchecked on synthetic shapes in nslike/validation/depth_calibration.py, not a theorem for real posteriors.",
+          "documentation": "Upper bound on the true log density at points with few or no nearby samples (v0.3, assumption A-ENV).\n\nAround each point take the whitened disk of radius rho = max(h, distance to the nearest sample). Its\nposterior mass is below the Poisson upper limit (at confidence ``cl``) of the effective sample count inside,\ndivided by n_eff. If the density is convex inside the disk (true beyond the inflection contour of unimodal,\nlog-concave posteriors), the value at the center is at most the disk average: mass / (pi rho^2).\nReturned in the original coordinates (Jacobian of the whitening included). This is a declared assumption,\nchecked on synthetic shapes (2026-11-01; that script is not in this package), not a theorem for real posteriors.",
           "inputs": "self, pts: np.ndarray, cl: float=0.999",
           "output": "np.ndarray"
         },
@@ -4597,8 +4650,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.mr.MRLikelihood": {
       "kind": "class",
@@ -4685,8 +4738,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.priors.FlatMR": {
       "kind": "class",
@@ -4767,8 +4820,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.priors.UniformCompactnessUniformMass": {
       "kind": "class",
@@ -4834,8 +4887,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.priors.UniformInverseCompactness": {
       "kind": "class",
@@ -4891,8 +4944,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.eos_marginal.Branch": {
       "kind": "class",
@@ -4925,8 +4978,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.eos_marginal.BranchPrior": {
       "kind": "class",
@@ -4976,8 +5029,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.eos_marginal.MassPopulation": {
       "kind": "class",
@@ -5032,8 +5085,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.eos_marginal.log_marginal": {
       "kind": "function",
@@ -5056,8 +5109,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.fetch.CacheIntegrityError": {
       "kind": "class",
@@ -5079,8 +5132,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.fetch.cache_dir": {
       "kind": "function",
@@ -5103,8 +5156,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.fetch.fetch_raw": {
       "kind": "function",
@@ -5127,8 +5180,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.fetch.standardize": {
       "kind": "function",
@@ -5151,8 +5204,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.fetch.verify_standardized": {
       "kind": "function",
@@ -5175,8 +5228,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.fetch.load": {
       "kind": "function",
@@ -5199,8 +5252,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.gw.GWTidalLikelihood": {
       "kind": "class",
@@ -5278,8 +5331,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.gw.lambda_tilde": {
       "kind": "function",
@@ -5302,8 +5355,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.gw.masses": {
       "kind": "function",
@@ -5326,8 +5379,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.gw.prior_lt_given_q": {
       "kind": "function",
@@ -5350,8 +5403,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.gw.jacobian_m1m2_to_mc_q": {
       "kind": "function",
@@ -5374,8 +5427,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.gw.open_gwtc1_verified": {
       "kind": "function",
@@ -5398,8 +5451,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.gw.load_gwtc1": {
       "kind": "function",
@@ -5422,8 +5475,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.certify.Certificate": {
       "kind": "class",
@@ -5522,15 +5575,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.certify.diagnose_stability": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslike/certify.py",
       "tier": "experimental",
-      "owner": "nslike.diagnose_stability",
+      "owner": "nslike.certify.diagnose_stability",
       "units_contract": "nslike",
       "domain_errors": "README.md: domains and errors",
       "module": "nslike.certify",
@@ -5544,8 +5597,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.certify.certify": {
       "kind": "function",
@@ -5568,8 +5621,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.validation.SyntheticAnalysis": {
       "kind": "class",
@@ -5623,8 +5676,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.validation.draw_posterior": {
       "kind": "function",
@@ -5647,8 +5700,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.validation.straight_curve": {
       "kind": "function",
@@ -5671,8 +5724,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslike.validation.exact_log_ratio": {
       "kind": "function",
@@ -5695,12 +5748,12 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.kish_ess": {
       "kind": "function",
-      "documentation": "See package unit/domain contract in README.md.",
+      "documentation": "Kish effective sample size (sum w)^2 / sum w^2 of non-negative weights (not log weights).",
       "inputs": "weights: np.ndarray",
       "output": "float",
       "source": "src/nsinfer/__init__.py",
@@ -5719,8 +5772,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.pareto_khat": {
       "kind": "function",
@@ -5743,8 +5796,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.IntegrationReference": {
       "kind": "class",
@@ -5787,8 +5840,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.nested_evidence": {
       "kind": "function",
@@ -5811,8 +5864,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.sobol_indices": {
       "kind": "function",
@@ -5835,8 +5888,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.sbc_uniformity": {
       "kind": "function",
@@ -5859,8 +5912,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.GPEmulator": {
       "kind": "class",
@@ -5909,8 +5962,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.FlatMassPopulation": {
       "kind": "class",
@@ -5944,8 +5997,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.TwoGaussianMassPopulation": {
       "kind": "class",
@@ -6004,8 +6057,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.EvidenceGuardError": {
       "kind": "class",
@@ -6027,8 +6080,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.EvidenceInputError": {
       "kind": "class",
@@ -6050,8 +6103,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.evidence_inputs": {
       "kind": "function",
@@ -6074,8 +6127,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.guarded_log_evidence": {
       "kind": "function",
@@ -6098,8 +6151,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.EvidenceBudget": {
       "kind": "class",
@@ -6159,8 +6212,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.OutOfDistributionError": {
       "kind": "class",
@@ -6182,8 +6235,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.EmulatorNotCertifiedError": {
       "kind": "class",
@@ -6205,8 +6258,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.ValidatedEmulator": {
       "kind": "class",
@@ -6301,8 +6354,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsinfer.run_sbc": {
       "kind": "function",
@@ -6325,8 +6378,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslab.HypernuclearSet": {
       "kind": "class",
@@ -6391,8 +6444,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslab.load_hypernuclear": {
       "kind": "function",
@@ -6415,8 +6468,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslab.GaussianConstraint": {
       "kind": "class",
@@ -6470,8 +6523,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslab.BandConstraint": {
       "kind": "class",
@@ -6540,8 +6593,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslab.PREX2_RSKIN_PB208": {
       "kind": "constant",
@@ -6562,8 +6615,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslab.CREX_RSKIN_CA48": {
       "kind": "constant",
@@ -6584,8 +6637,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsframework.interchange.read": {
       "kind": "function",
@@ -6608,8 +6661,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsframework.interchange.write": {
       "kind": "function",
@@ -6632,8 +6685,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nsframework.interchange.validate": {
       "kind": "function",
@@ -6656,8 +6709,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.NSLangError": {
       "kind": "class",
@@ -6679,8 +6732,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.TypedModel": {
       "kind": "class",
@@ -6785,8 +6838,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.compile_model": {
       "kind": "function",
@@ -6809,8 +6862,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.Network": {
       "kind": "class",
@@ -6907,8 +6960,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.load": {
       "kind": "function",
@@ -6931,8 +6984,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.Dim": {
       "kind": "class",
@@ -6989,8 +7042,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.DimensionError": {
       "kind": "class",
@@ -7012,8 +7065,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.dim_of": {
       "kind": "function",
@@ -7036,8 +7089,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.parse_dim": {
       "kind": "function",
@@ -7060,8 +7113,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.ir.NSLangError": {
       "kind": "class",
@@ -7083,8 +7136,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.ir.TypedModel": {
       "kind": "class",
@@ -7189,8 +7242,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.ir.compile_model": {
       "kind": "function",
@@ -7213,8 +7266,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.ir.without_species": {
       "kind": "function",
@@ -7237,8 +7290,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.Dim": {
       "kind": "class",
@@ -7295,8 +7348,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.DimensionError": {
       "kind": "class",
@@ -7318,8 +7371,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.dim_of": {
       "kind": "function",
@@ -7342,8 +7395,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.parse_dim": {
       "kind": "function",
@@ -7366,15 +7419,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.ONE": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslang/units.py",
       "tier": "experimental",
-      "owner": "nslang.ONE",
+      "owner": "nslang.units.ONE",
       "units_contract": "nslang",
       "domain_errors": "README.md: domains and errors",
       "module": "nslang.units",
@@ -7388,15 +7441,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.ENERGY": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslang/units.py",
       "tier": "experimental",
-      "owner": "nslang.ENERGY",
+      "owner": "nslang.units.ENERGY",
       "units_contract": "nslang",
       "domain_errors": "README.md: domains and errors",
       "module": "nslang.units",
@@ -7410,15 +7463,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.LENGTH": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslang/units.py",
       "tier": "experimental",
-      "owner": "nslang.LENGTH",
+      "owner": "nslang.units.LENGTH",
       "units_contract": "nslang",
       "domain_errors": "README.md: domains and errors",
       "module": "nslang.units",
@@ -7432,15 +7485,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.DENSITY": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslang/units.py",
       "tier": "experimental",
-      "owner": "nslang.DENSITY",
+      "owner": "nslang.units.DENSITY",
       "units_contract": "nslang",
       "domain_errors": "README.md: domains and errors",
       "module": "nslang.units",
@@ -7454,15 +7507,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.ENERGY_DENSITY": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslang/units.py",
       "tier": "experimental",
-      "owner": "nslang.ENERGY_DENSITY",
+      "owner": "nslang.units.ENERGY_DENSITY",
       "units_contract": "nslang",
       "domain_errors": "README.md: domains and errors",
       "module": "nslang.units",
@@ -7476,15 +7529,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.HBARC": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslang/units.py",
       "tier": "experimental",
-      "owner": "nslang.HBARC",
+      "owner": "nslang.units.HBARC",
       "units_contract": "nslang",
       "domain_errors": "README.md: domains and errors",
       "module": "nslang.units",
@@ -7498,15 +7551,15 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.units.HBARC_MEV_FM": {
       "kind": "constant",
       "output": "See source definition and package unit contract",
       "source": "src/nslang/units.py",
       "tier": "experimental",
-      "owner": "nslang.HBARC_MEV_FM",
+      "owner": "nsunits.HBARC_MEV_FM",
       "units_contract": "nslang",
       "domain_errors": "README.md: domains and errors",
       "module": "nslang.units",
@@ -7520,8 +7573,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.reactions.Network": {
       "kind": "class",
@@ -7618,8 +7671,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.reactions.load": {
       "kind": "function",
@@ -7642,8 +7695,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     },
     "nslang.reactions.report": {
       "kind": "function",
@@ -7666,8 +7719,8 @@
       ],
       "assumptions": "Experimental conditional utilities; explicit priors, input provenance, independence and calibration are caller obligations. See docs/CAPABILITIES.md.",
       "valid_domain": "Per-symbol docstrings and docs/CAPABILITIES.md; no general scientific accuracy certificate.",
-      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings.",
-      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration."
+      "verification_status": "Synthetic and fail-closed regressions only; no new physical or observational calibration.",
+      "exceptions": "ValueError and module-specific input/evidence/cache errors; missing files and optional engines raise. See source docstrings."
     }
   }
 }

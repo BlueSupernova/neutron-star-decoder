@@ -79,7 +79,7 @@ class HypernuclearSet:
 
 def load_hypernuclear(path: Path | None = None) -> HypernuclearSet:
     path = path or tables() / "hypernuclear_BLambda_GHM2016.csv"
-    rows = [ln.split(",") for ln in path.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+    rows = [ln.split(",") for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
     col = lambda i: np.array([r[i] for r in rows])
     return HypernuclearSet(col(0), col(1).astype(int), col(7).astype(int), col(8).astype(float), col(9).astype(float),
                            col(6))
