@@ -5,8 +5,8 @@ structure, tidal deformability, slow rotation, profiles and branch searches.
 Experimental modules support posterior-based likelihood reconstruction, inference
 diagnostics, laboratory constraints and JSON table interchange.
 
-**Alpha 0.1.0a0**, with the later fixes listed as unreleased in [CHANGELOG.md](CHANGELOG.md).
-Initial target: Linux x86-64, CPython 3.11–3.13. BSD-3-Clause; copyright Eric Meier.
+**Alpha 0.1.0a1.** Changes are in [CHANGELOG.md](CHANGELOG.md). Runs on CPython 3.11–3.13;
+CI covers Linux, Windows and macOS. BSD-3-Clause; copyright Eric Meier.
 It is part of the **Neutron Stars Decoded** research program (website:
 https://neutronstarsdecoded.com). The library does not establish the composition of
 any observed neutron star. See [capabilities](docs/CAPABILITIES.md),
@@ -176,7 +176,7 @@ for how to report a problem, propose a change and run the tests.
 
 ## Citation and attribution
 
-Cite Eric Meier, *Neutron Star Decoder*, version 0.1.0a0, using CITATION.cff.
+Cite Eric Meier, *Neutron Star Decoder*, version 0.1.0a1, using CITATION.cff.
 The repository is https://github.com/BlueSupernova/neutron-star-decoder.
 Also cite the original scientific methods and datasets used in an analysis;
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) records the release's sources.

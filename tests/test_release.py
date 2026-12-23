@@ -18,7 +18,7 @@ def test_catalog_exports_resolve():
         module, name = symbol.rsplit('.', 1)
         imported = importlib.import_module(module)
         assert name in imported.__all__ and hasattr(imported, name), symbol
-    assert importlib.import_module('nsframework').__version__ == '0.1.0a0'
+    assert importlib.import_module('nsframework').__version__ == '0.1.0a1'
 
 
 def test_frozen_conditional_star_and_refinement():

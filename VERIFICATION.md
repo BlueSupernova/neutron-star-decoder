@@ -1,8 +1,8 @@
 # Verification scope
 
-## Unreleased fixes, 2026-12-23
+## 0.1.0a1
 
-Run on Linux x86-64 in new environments:
+Run on Linux x86-64 in new environments, 2026-12-23:
 
 - 332 tests pass on CPython 3.11, 3.12 and 3.13, and with the oldest supported numpy and
   scipy. One SciPy quadrature warning, in a test's own comparison integral, remains.
@@ -16,7 +16,10 @@ Run on Linux x86-64 in new environments:
   (2009) agree with their published maximum mass and radius to 0.1%, and moment of inertia
   to 0.3%.
 
-Not run: Windows and macOS (the CI jobs are new), real observational data, nested sampling.
+CI runs the tests, the examples and the package build on Linux, Windows and macOS; the
+repository's Actions tab has the result for each commit.
+
+Not run: real observational data, nested sampling.
 The near-critical radial benchmark below is unchanged.
 
 ## First alpha
