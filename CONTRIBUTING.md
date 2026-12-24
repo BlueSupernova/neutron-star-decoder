@@ -32,7 +32,8 @@ Small fixes can go straight to a pull request.
    python tests/mutants.py        # about a minute on four cores
    ```
 
-5. Add a line under "Unreleased" in [CHANGELOG.md](CHANGELOG.md).
+5. Add a line under "Unreleased" at the top of [CHANGELOG.md](CHANGELOG.md). Add that heading
+   if it is not there.
 6. Open a pull request that says what changed, why, and how you checked it.
 
 Run `python scripts/release_files.py` if you add, remove or rename a public name. It rebuilds
