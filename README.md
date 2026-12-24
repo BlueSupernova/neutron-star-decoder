@@ -7,8 +7,8 @@ diagnostics, laboratory constraints and JSON table interchange.
 
 **Alpha 0.1.0a1.** Changes are in [CHANGELOG.md](CHANGELOG.md). Runs on CPython 3.11–3.13;
 CI covers Linux, Windows and macOS. BSD-3-Clause; copyright Eric Meier.
-It is part of the **Neutron Stars Decoded** research program (website:
-https://neutronstarsdecoded.com). The library does not establish the composition of
+It is part of the **Unraveling Neutron Stars** research program (website:
+https://unravelingneutronstars.com). The library does not establish the composition of
 any observed neutron star. See [capabilities](docs/CAPABILITIES.md),
 [scientific limits](SCIENCE.md) and [disclaimers](DISCLAIMER.md).
 
